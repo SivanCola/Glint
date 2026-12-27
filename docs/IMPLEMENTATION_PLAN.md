@@ -148,11 +148,11 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 | [x] | T10 | 记住位置、固定及穿透偏好。apps/glint/src/config.rs、ui/src/v2/mod.rs | T03、T09 | 移动、固定、穿透、隐藏后再次打开可找回。损坏配置自动使用备份并提示 |
 | [x] | T11 | 打包内部试用版。tools/build-local、docs/quickstart.md | T10 | 从 Finder 启动，断网可用，用户可退出，退出后没有后台采集进程 |
 
-**检查点 D**　已交付[本机试用 .app](../dist/history/m1/Rune%20Monitor.app)、[启动脚本](../Run-M1.command)、基础配置和[已知问题](m1/REPORT.md#仍待验证)。首次试用要求 CPU、内存、网速、三项简短趋势、V2 基础交互和完整恢复路径。此节点不标记 v0.1.0 完成。
+**检查点 D**　已交付本机试用 .app（仅本机 `dist/history/m1/Rune Monitor.app`）、[启动脚本](../Run-M1.command)、基础配置和[已知问题](m1/REPORT.md#仍待验证)。首次试用要求 CPU、内存、网速、三项简短趋势、V2 基础交互和完整恢复路径。此节点不标记 v0.1.0 完成。
 
 ### M2　完整监控与历史（本机诊断版已交付）
 
-[本机应用](../dist/history/m2/Rune%20Monitor.app) · [使用说明](quickstart.md) · [验收记录](m2/REPORT.md) · [逐项字典](m2/METRICS.md) · [测试工具](../tools/m2/README.md)
+本机应用（仅本机 `dist/history/m2/Rune Monitor.app`） · [使用说明](quickstart.md) · [验收记录](m2/REPORT.md) · [逐项字典](m2/METRICS.md) · [测试工具](../tools/m2/README.md)
 
 **新增需求**　标准与 Mini 共用同一份采样、同一种双行布局。Mini 面积减少 49.6%，保留全部读数与事件区域。右键即时切换，设置页完成后保存，恢复默认回到标准。M3 仍负责横排、竖排、内容排序、主题和多屏。
 
@@ -176,7 +176,7 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 ### M3　桌面交互（原生实现已交付）
 
-[本机应用](../dist/Glint.app) · [两分钟演示](../dist/Glint-M3.mp4) · [使用说明](quickstart.md) · [验收证据](m3/REPORT.md) · [复测步骤](../tools/m3/README.md)
+[M3 预发布版](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6) · 两分钟演示（仅本机 `dist/Glint-M3.mp4`） · [使用说明](quickstart.md) · [验收证据](m3/REPORT.md) · [复测步骤](../tools/m3/README.md)
 
 **标记说明**　勾选代表实现及列出的本机检查完成。「待实测」代表已有原生代码与回放覆盖，尚需在专用环境执行验收动作。保留 G、H 的真机要求。
 

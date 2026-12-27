@@ -1,6 +1,6 @@
 # 灵犀 · Glint · M3 桌面体验版
 
-[打开本机应用](../dist/Glint.app) · [双击构建并启动](../Run.command) · [两分钟演示](../dist/Glint-M3.mp4) · [验收记录](m3/REPORT.md)
+[English](../README.md) · [下载与校验](../README.zh-CN.md#安装) · [首次打开与签名说明](../README.zh-CN.md#首次打开) · [验收记录](m3/REPORT.md)
 
 第一次启动看主屏右上角。约 5 秒后操作提示让位给实时数据。小窗默认可点击，不常驻 Dock 或菜单栏。
 
@@ -41,4 +41,4 @@
 
 新用户的配置位于 `~/Library/Application Support/Glint`。如果只有旧目录 `~/Library/Application Support/RuneMonitor`，应用会直接沿用它，包含原来的偏好与单实例锁。两者并存时优先使用 Glint。支持 M1、M2 配置迁移。新版配置不能由旧版完整读取。请先退出旧进程。应用默认不写采样日志，不上传数据，不要求录屏或辅助功能授权。
 
-当前为本机 Apple Silicon 临时签名包，未公证，未安装到 Applications。源码更新后可运行 `./tools/build-local` 重建。
+M3 构建 6 为 Apple 芯片预发布版，使用临时签名，未经过 Apple 公证。源码更新后可运行 `./tools/build-local` 重建。

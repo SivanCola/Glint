@@ -1,86 +1,77 @@
-<img src="Icon/Glint.iconset/icon_128x128@2x.png" alt="灵犀 · Glint" width="112">
+<p align="center"><strong>English</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="README.zh-CN.md#首次打开">中文安装与签名说明</a></p>
 
-# 灵犀 · Glint · macOS 桌面性能悬浮窗
+<p align="center"><img src="Icon/Glint.iconset/icon_128x128@2x.png" width="108" alt="Glint"></p>
 
-**M3 桌面体验版 · 构建 6**　[打开应用](dist/Glint.app) · [压缩包](dist/Glint-M3-arm64.zip) · [启动或首次构建](Run.command) · [观看两分钟演示](dist/Glint-M3.mp4) · [使用说明](docs/quickstart.md) · [开发计划](docs/IMPLEMENTATION_PLAN.md) · [验收记录](docs/m3/REPORT.md)
+<h1 align="center">Glint · 灵犀</h1>
 
-Rust + Rune 原生监控小窗，CPU 绘制，按需读取硬件。右键切换 Mini 或进入设置，单击任意常驻指标查看一分钟趋势。隐藏或穿透之后重新打开应用即可找回。默认无需菜单栏、辅助功能、录屏或管理员授权。
+<p align="center">A floating system monitor for macOS, built with Rust and Rune.</p>
 
-| 深色双行 | 浅色横排 | 浅色 Mini 竖排 |
-| --- | --- | --- |
-| ![双行](docs/m3/hud.png) | ![横排](docs/m3/line.png) | ![竖排](docs/m3/compact.png) |
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6">Release notes</a></p>
 
-七项常驻指标中任选 1–4 项排序，内存压力附在内存上。选择屏幕、四角位置、层级、全屏行为，支持只读多屏同步。更改会在实际小窗预览。登录启动和三个全局快捷键默认关闭。
+See CPU load, memory use and network traffic in a corner of your desktop. Click a reading to see the last 60 seconds. Drag the window out of the way or let clicks pass through it.
 
-## 启动与打包
+| Two rows | Horizontal | Vertical Mini |
+| :---: | :---: | :---: |
+| <img src="docs/m3/hud.png" width="230" alt="Dark two-row layout"> | <img src="docs/m3/line.png" width="370" alt="Light horizontal layout"> | <img src="docs/m3/compact.png" width="128" alt="Vertical Mini with GPU usage"> |
 
-在 Finder 双击 [Run.command](Run.command)。本机已有构建时直接打开，首次构建需要 Rust 1.99.1、Apple Command Line Tools 与 macOS SDK。先退出正在运行的旧版。旧入口 Run-M3.command 转到相同启动脚本。
+**M3 preview, build 6** · Apple silicon (arm64) · macOS 14 or later, tested on an M4 Max with macOS 27.2.1. The app interface is currently in Simplified Chinese. The language links switch the documentation.
 
-```sh
-./tools/build-local           # 编译并为本机应用临时签名
-./tools/build-local --zip     # 同时生成压缩包和 SHA-256 校验文件
-./Run.command                 # 启动 Glint
-```
+## Install
 
-开发调试可用 `cargo run --release --locked --bin glint`。登录项使用应用包。本机构建使用临时标识 `local.glint.preview`，未公证，未对外发布。旧版用户的配置兼容与登录项说明见[使用说明](docs/quickstart.md)。
+> [!IMPORTANT]
+> This preview has an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. macOS may block the first launch because it cannot verify the developer or check this build for malware. Read [First launch](#first-launch) before opening it.
 
-## 工程目录
+1. Download the [Glint ZIP](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip) and the matching [SHA-256 file](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip.sha256) from the [same release](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6). Keep both in Downloads with their original names. GitHub’s **Source code** archives contain the project files only.
+2. In Terminal, check the ZIP before extracting it.
 
-| 路径 | 内容 |
-| --- | --- |
-| [apps/glint](apps/glint/) | 当前应用主入口、配置、采样调度，以及独立的 glint-m0 技术验证程序 |
-| [crates](crates/) | glint-macos 封装系统能力，glint-metrics 负责指标和历史，glint-ui 负责 Rune 视图 |
-| [Icon](Icon/README.md) | 图标原稿、PNG、多尺寸 iconset 和构建使用的 ICNS |
-| [packaging](packaging/) | 应用标识、可执行文件名、版本和图标声明 |
-| [tools](tools/) | 本地构建、性能测量和各阶段复测工具。当前入口见 [M3 测试](tools/m3/README.md) |
-| [docs](docs/) | 交互原型、开发计划、指标口径、验收报告和截图 |
-| `dist/` | 本机应用、ZIP、校验文件、演示和图标压缩包。旧版保存在 `dist/history/m0` 至 `m3` |
-| `target/` | Cargo 缓存和本地复测的临时输出 |
+   ```sh
+   cd ~/Downloads
+   shasum -a 256 -c Glint-M3-arm64.zip.sha256
+   ```
 
-源码和验证资料纳入 Git，`dist/`、`target/` 和开发缓存仅在本机保留。克隆后可重新构建当前应用。本地历史包、录制帧和演示不随克隆分发。整理前的源码基线为 Git 标签 `m3-build5`。
+   Expect `Glint-M3-arm64.zip: OK`. If the check fails, stop and download both files again. A matching checksum confirms that the ZIP matches the published file. It cannot establish who signed it or guarantee its safety.
+3. Quit any older copy of Glint. Double-click the ZIP in Finder, move `Glint.app` to **Applications**, then double-click it there.
 
-[设计原型](docs/design-v2/index.html) · [M2 指标字典](docs/m2/METRICS.md) · [M2 诊断记录](docs/m2/REPORT.md) · [M1 试用记录](docs/m1/REPORT.md)
+## First launch
 
----
+If Glint opens, look in the **upper-right corner** of the main display. The first-run hint lasts about five seconds. Glint has no permanent Dock or menu bar icon.
 
-## M0 历史技术验证
+**If macOS cannot verify the developer or check the app for malware**, proceed only if you trust this release and the checksum matches.
 
-macOS 原生小窗技术验证。窗口内所有 CPU 数字和柱形图都是演示数据，标记为 **M0 DEMO**。独立的传感器探针可以读取真实数据，尚未与窗口连接。
+1. Dismiss the alert with **Done** or **Cancel**.
+2. Open **System Settings → Privacy & Security**. Scroll to **Security** and find the message for **Glint**.
+3. Click **Open Anyway**, authenticate if prompted, then confirm **Open**. This creates an exception for this app. Leave Gatekeeper enabled.
 
-| 调整布局 | 锁定 | 每秒更新 |
-| --- | --- | --- |
-| ![拖动左侧把手，右侧锁定](docs/m0/edit.png) | ![完全穿透](docs/m0/lock.png) | ![1 Hz 模拟](docs/m0/demo.png) |
+The button is normally available for [about an hour after an attempted launch](https://support.apple.com/guide/mac-help/mh40616/mac). If it is missing, try opening Glint from Applications once more and check again. A managed Mac may require administrator approval.
 
-### M0 对照试用
+**If macOS says the app is damaged, will harm your computer, or contains malware**, stop. Do not override that alert. Discard the copy. For a damaged download, get a fresh copy from the release page and verify it again. If the warning persists, [report it](https://github.com/SivanCola/Glint/issues) with the exact message and your macOS version. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
 
-在 Finder 双击 [Run-M0.command](Run-M0.command)，或在项目根运行下面的命令。需要 Apple Silicon Mac、Rust 1.99.1、macOS SDK 和 Apple Command Line Tools。首次构建会下载锁定的依赖，后续可离线运行。
+## Use Glint
 
-```sh
-./Run-M0.command
-```
+- **Choose readings.** Right-click to switch to Mini, or choose **悬浮窗设置** (Settings) → **常驻指标** (Visible metrics). Pick one to four and use the arrows to reorder them. Click **完成** to save or **取消** to discard the preview.
+- **Explore trends.** Click a reading for CPU, memory, GPU or network history. The lower rows open memory pressure, CPU temperature, fan speed and disk usage. CPU temperature support is currently limited to the M4 Max.
+- **Keep working.** **固定位置** locks the position while keeping clicks active. **鼠标穿透** passes clicks to the window underneath. **隐藏悬浮窗** hides the panel and pauses sampling.
+- **Find it again.** Reopen `Glint.app` in Applications to restore the panel, turn off click-through and open Settings. Choose **退出灵犀 · Glint** from the right-click menu to quit.
 
-用左侧六个点拖动，点击右侧 Lock 锁定。面板不接收键盘输入，在启动它的终端输入下列命令后回车即可控制。关闭标准输入会退出程序。
+<p align="center"><img src="docs/m3/detail.png" width="330" alt="GPU history, memory pressure, CPU temperature, fan speed and disk usage"></p>
 
-| 命令 | 操作 |
-| --- | --- |
-| `edit` 或 `reopen` | 恢复显示，解锁并显示把手 |
-| `lock` | 显示静态面板，所有区域鼠标穿透 |
-| `demo` | 进入锁定状态，每秒更新一次模拟数字和图形 |
-| `hide` | 隐藏并停止更新 |
-| `status` | 输出当前模式、累计绘制帧数、原生窗口 ID 和渲染器 |
-| `quit` | 退出 |
+Glint keeps the last minute of readings in memory. By default, it writes no metrics log and uploads no telemetry. Normal monitoring requires no administrator, Accessibility or Screen Recording privileges. Launch at login and global shortcuts are opt-in.
 
-启动参数可指定主屏左上角坐标，单位为逻辑点，例如 `./Run-M0.command 120 80`。本阶段只验证同一次运行内的位置保持。要在同一视图上回退到全 Metal 方式，运行 `MONITOR_METAL_ONLY=1 ./Run-M0.command`。每次启动命令会启动新的验证进程，避免把它当成解锁命令。
+## Build from source
 
-### 读取硬件
+Install Apple’s Command Line Tools and [Rust via rustup](https://rustup.rs/). The project pins Rust 1.99.1 and the Rune revision. The first build downloads dependencies.
 
 ```sh
-./Run-M0.command --probe
+git clone https://github.com/SivanCola/Glint.git
+cd Glint
+./tools/build-local
+open dist/Glint.app
 ```
 
-普通账户运行即可。探针依次读取 GPU、系统内存压力、M4 Max 候选温度键和风扇。没有温控写入指令。无法访问的读数单独列出。[设备记录](docs/devices.md) 说明了限制。
+The local build uses the same ad-hoc signing method. Use `./tools/build-local --zip` to create a ZIP and its own checksum. The published checksum applies only to the downloadable preview.
 
-### 开发与复测
+<details>
+<summary>Development and tests</summary>
 
 ```sh
 cargo fmt --all -- --check
@@ -89,7 +80,10 @@ cargo test --workspace --locked
 cargo build --workspace --release --locked
 ```
 
-- [M0 验收报告](docs/baseline.md) 包含构建、原生交互、性能、对照试验和复测命令。
-- [开发计划](docs/IMPLEMENTATION_PLAN.md) 记录 M0–M5 的分工和后续验收范围。
-- `apps/glint` 管理进程及终端命令，`crates/ui` 负责 Rune 界面和窗口切换，`crates/macos` 封装只读系统接口。Swift 和 Python 仅供独立测试，应用本身使用 Rust。
-- M0 暂不包含真实 CPU/内存/网速面板、配置持久化、开机启动、多屏管理和签名安装包。
+[Application](apps/glint/) · [Native adapters](crates/macos/) · [Metrics](crates/metrics/) · [Rune UI](crates/ui/) · [Icon assets](Icon/README.md)
+
+Chinese documentation includes the [user guide](docs/quickstart.md), [metric definitions](docs/m2/METRICS.md), [test report](docs/m3/REPORT.md), [roadmap](docs/IMPLEMENTATION_PLAN.md) and [developer notes](docs/development.zh-CN.md).
+
+</details>
+
+[简体中文](README.zh-CN.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

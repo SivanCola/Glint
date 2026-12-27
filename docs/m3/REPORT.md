@@ -2,11 +2,11 @@
 
 2026-12-27 · macOS 27.2.1 · Apple M4 Max · 内置 Retina 单屏 · arm64
 
-[Glint.app](../../dist/Glint.app) · [新版压缩包](../../dist/Glint-M3-arm64.zip) · [演示](../../dist/Glint-M3.mp4) · [设置实测](glint-settings.png)
+[M3 预发布版](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6) · [新版压缩包](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip) · 演示（仅本机 `dist/Glint-M3.mp4`） · [设置实测](glint-settings.png)
 
 ## 工程整理构建 6
 
-独立仓库和 Cargo 工作区统一为 Glint。本地预览标识为 `local.glint.preview`。构建 6 的 ZIP 校验值由 [打包命令](../../tools/build-local) 输出至 [SHA-256 文件](../../dist/Glint-M3-arm64.zip.sha256)。旧版测量与校验值保留原始构建编号。
+独立仓库和 Cargo 工作区统一为 Glint。本地预览标识为 `local.glint.preview`。构建 6 的 ZIP 校验值由 [打包命令](../../tools/build-local) 输出至 [SHA-256 文件](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip.sha256)。旧版测量与校验值保留原始构建编号。
 
 工程整理后，锁定依赖的离线 Release 构建、格式、Clippy 和 41 项 Rust 测试通过。新增用例验证全新配置、沿用旧目录、两个目录并存时的选择。用隔离的旧版测试偏好启动签名包，保留了 (123, 80) 的位置和 190 × 40 pt 的 Mini 尺寸。再次启动打开 500 × 572 pt 设置窗口。原生回归程序也通过了快捷键冲突与换绑、层级、模拟登录反馈、显示器和休眠事件回放。真实登录启动和外接屏等未测项仍沿用之前的限制。
 
@@ -14,7 +14,7 @@
 
 ## 图标构建 5
 
-[构建 5 原始应用](../../dist/history/m3/Glint.app) · [构建 5 原始压缩包](../../dist/history/m3/Glint-M3-arm64.zip)
+构建 5 原始应用（仅本机 `dist/history/m3/Glint.app`） · 构建 5 原始压缩包（仅本机 `dist/history/m3/Glint-M3-arm64.zip`）
 
 ![灵犀 · Glint 应用图标](../../Icon/Glint.iconset/icon_128x128@2x.png)
 
@@ -25,7 +25,7 @@
 
 ## 更名构建 4
 
-[构建 4 原始压缩包](../../dist/history/m3/Glint-M3-build4-arm64.zip)
+构建 4 原始压缩包（仅本机 `dist/history/m3/Glint-M3-build4-arm64.zip`）
 
 产品定名为「灵犀 · Glint」。本机程序包和可执行文件名均使用 Glint。临时 Bundle ID、配置目录和内部 Cargo 目标保留原值。启动验证使用隔离的 M2 偏好，迁移后 Mini 窗口仍为 190 × 40 pt，原点为 (80, 70)。再次启动进入新版设置。40 项 Rust 测试、Clippy、严格签名和解压逐字节检查均已通过。演示沿用原始录制帧，更新了品牌标题。
 
@@ -36,7 +36,7 @@
 
 下方记录、截图与校验值对应原始 M3 构建 3。
 
-[原应用](../../dist/history/m3/Rune%20Monitor.app) · [压缩包](../../dist/history/m3/Rune-Monitor-M3-arm64.zip) · [两分钟演示](../../dist/history/m3/Rune-Monitor-M3.mp4) · [使用说明](../quickstart.md) · [复测工具](../../tools/m3/README.md)
+原应用（仅本机 `dist/history/m3/Rune Monitor.app`） · 压缩包（仅本机 `dist/history/m3/Rune-Monitor-M3-arm64.zip`） · 两分钟演示（仅本机 `dist/history/m3/Rune-Monitor-M3.mp4`） · [使用说明](../quickstart.md) · [复测工具](../../tools/m3/README.md)
 
 T18–T23 的原生实现已经接入。系统登录项、物理双屏、真实锁屏与睡眠循环仍待专项验收。为保护当前工作会话，本次只读系统登录项状态，未修改日常配置、注销账户、锁屏或休眠。
 
