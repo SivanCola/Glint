@@ -1,0 +1,4 @@
+PASS drag outside close target cancelled
+PASS 12 open/close pairs, 20 drags, saved position, pin, outside click
+PASS 33 keyboard inputs, 0 focus losses
+FAIL click 51 got 52 downs / 52 ups

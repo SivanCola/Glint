@@ -1,0 +1,2 @@
+PASS 100/100 click-through pairs, 10/10 scrolls
+PASS 100 keyboard inputs, 0 focus losses

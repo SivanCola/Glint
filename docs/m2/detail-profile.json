@@ -1,0 +1,11 @@
+{
+  "duration": 65.002967458,
+  "warmup": 0,
+  "mean_cpu_pct": 0.7541426222580889,
+  "cpu_p95": 1.3094598742232124,
+  "peak_cpu_pct": 2.886896472159695,
+  "footprint_p95_bytes": 36996416,
+  "max_footprint_bytes": 37078336,
+  "rss_p95_bytes": 123846656,
+  "irq_per_sec": 2.92294348135358
+}

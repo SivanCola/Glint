@@ -1,0 +1,18 @@
+#!/bin/zsh
+set -euo pipefail
+cd -- "${0:A:h:h}"
+if ! command -v cargo >/dev/null && [[ -f "$HOME/.cargo/env" ]]; then
+    . "$HOME/.cargo/env"
+fi
+cargo build --release --locked --bin rune-monitor
+app="$PWD/target/m3/Glint.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp packaging/Info.plist "$app/Contents/Info.plist"
+cp packaging/Glint.icns "$app/Contents/Resources/Glint.icns"
+# Rename in place so rebuilding cannot modify an executing image.
+cp target/release/rune-monitor "$app/Contents/MacOS/.incoming"
+mv "$app/Contents/MacOS/.incoming" "$app/Contents/MacOS/Glint"
+plutil -lint "$app/Contents/Info.plist"
+codesign --force --sign - --timestamp=none "$app"
+codesign --verify --strict "$app"
+printf '%s\n' "$app"

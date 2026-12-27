@@ -1,0 +1,12 @@
+PASS live resize/theme/order/interval/interface and cancel
+PASS five-second baseline, resident GPU, vertical Mini, reordered selection
+POLICY level=-2147483602 all=1 full=1 pass=0 login=0
+POLICY level=0 all=1 full=1 pass=0 login=0
+POLICY level=3 all=1 full=1 pass=0 login=0
+PASS restart/defaults, levels and 10 full-screen policy/space/lock/sleep fixture cycles
+PASS 10 test display disconnections and returns, two native windows
+PASS simulated login approval, revocation and denial
+PASS Carbon conflict, rebind, pass-through, hide, same-instance recovery
+TextEdit.app focus preserved closed
+Terminal.app focus preserved closed
+Google Chrome.app focus preserved closed

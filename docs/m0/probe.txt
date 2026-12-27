@@ -1,0 +1,18 @@
+chip Apple M4 Max
+GPU Device Utilization % = 20.0
+memory pressure warning (raw 2)
+candidate Te05 79.22 C
+candidate Te09 unavailable: SMC op 9 kernel=0x0 result=0x84 bytes=80
+candidate Te0H unavailable: SMC op 9 kernel=0x0 result=0x84 bytes=80
+candidate Te0S 76.77 C
+candidate Tp01 91.22 C
+candidate Tp05 97.57 C
+candidate Tp09 93.51 C
+candidate Tp0D 99.19 C
+candidate Tp0V unavailable: SMC op 9 kernel=0x0 result=0x84 bytes=80
+candidate Tp0Y 95.45 C
+candidate Tp0b 90.52 C
+candidate Tp0e 93.50 C
+FNum 2
+F0Ac 3833.2 RPM
+F1Ac 4111.6 RPM

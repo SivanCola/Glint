@@ -1,0 +1,17 @@
+{
+  "sha256": "4aeda143a9e13b913cdbc65e1e294434f711948fbf18dda4948a0482e52da6e2",
+  "timebase": [
+    125,
+    3
+  ],
+  "start": "Sun Dec 27 11:43:39 2026",
+  "warmup": 120,
+  "seconds": 600,
+  "rounds": 3,
+  "modes": [
+    "hide",
+    "lock",
+    "edit",
+    "demo"
+  ]
+}

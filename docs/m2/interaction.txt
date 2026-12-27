@@ -1,0 +1,70 @@
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Moved(120.0, 110.0)
+event ToggleMini
+event Moved(120.0, 110.0)
+event ToggleMini
+event Moved(120.0, 110.0)
+event Click(21.0, 32.0)
+sources mask=ff cf/io/smc/pressure=[0, 0, 0, 1]
+event DetailDown(294.0, 443.0)
+event Detail(294.0, 443.0)
+event Settings
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Cancel
+event Click(21.0, 32.0)
+sources mask=ff cf/io/smc/pressure=[0, 0, 0, 1]
+event DetailDown(294.0, 443.0)
+event Detail(294.0, 443.0)
+event Settings
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Save(Preferences { position: Some((120.0, 110.0)), fixed: false, snap: true, pass: false, hotkey: false, opacity: 94, metrics: 0, mini: true })
+sources mask=00 cf/io/smc/pressure=[0, 0, 0, 0]
+event Moved(120.0, 110.0)
+event Click(138.0, 20.0)
+event DetailDown(294.0, 443.0)
+event Detail(294.0, 443.0)
+event Settings
+event Save(Preferences { position: Some((120.0, 110.0)), fixed: false, snap: true, pass: false, hotkey: false, opacity: 94, metrics: 231, mini: true })
+sources mask=07 cf/io/smc/pressure=[0, 0, 0, 0]
+event Click(26.0, 18.0)
+sources mask=e7 cf/io/smc/pressure=[0, 0, 0, 0]
+event DetailDown(294.0, 443.0)
+event Detail(294.0, 443.0)
+event Settings
+sources mask=07 cf/io/smc/pressure=[0, 0, 0, 0]
+event Save(Preferences { position: Some((120.0, 110.0)), fixed: false, snap: true, pass: false, hotkey: false, opacity: 94, metrics: 255, mini: true })
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Click(21.0, 19.0)
+sources mask=ff cf/io/smc/pressure=[0, 0, 0, 1]
+event Click(21.0, 19.0)
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Click(73.0, 19.0)
+sources mask=ff cf/io/smc/pressure=[0, 0, 0, 1]
+event Click(73.0, 19.0)
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Click(142.0, 19.0)
+sources mask=ff cf/io/smc/pressure=[0, 0, 0, 1]
+event DetailDown(221.0, 69.0)
+event Detail(221.0, 69.0)
+event DetailDown(222.0, 72.0)
+event Detail(222.0, 72.0)
+event DetailDown(141.0, 70.0)
+event Detail(141.0, 70.0)
+event DetailDown(160.0, 322.0)
+event Detail(160.0, 322.0)
+event DetailDown(100.0, 400.0)
+event Detail(100.0, 400.0)
+event DetailDown(100.0, 363.0)
+event Detail(100.0, 363.0)
+event DetailDown(100.0, 286.0)
+event Detail(100.0, 286.0)
+event DetailDown(310.0, 73.0)
+event Detail(310.0, 73.0)
+event DetailDown(54.0, 73.0)
+event Detail(54.0, 73.0)
+event DetailDown(294.0, 443.0)
+event Detail(294.0, 443.0)
+event Settings
+sources mask=0f cf/io/smc/pressure=[0, 0, 0, 1]
+event Quit
+sources mask=00 cf/io/smc/pressure=[0, 0, 0, 0]

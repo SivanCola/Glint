@@ -1,0 +1,5 @@
+native panel (200.0, 200.0, 260.0, 50.0) in separate process
+PASS 100/100 down and up pairs, 100/100 keyboard inputs
+PASS 20/20 native drags, no leaked clicks
+PASS click through original grip after 150 ms lock settle, position preserved
+PASS lock, hidden, reopened, editable; 121 keystrokes, 0 key-window losses

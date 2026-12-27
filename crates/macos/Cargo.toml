@@ -1,0 +1,11 @@
+[package]
+name = "monitor-macos"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+monitor-metrics.workspace = true
+
+[features]
+desktop-test = []

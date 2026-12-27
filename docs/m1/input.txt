@@ -1,0 +1,5 @@
+PASS drag outside close target cancelled
+PASS 12 open/close pairs, 20 drags, saved position, pin, outside click
+PASS 33 keyboard inputs, 0 focus losses
+PASS 100/100 click-through pairs, 10/10 scrolls
+PASS 100 keyboard inputs, 0 focus losses

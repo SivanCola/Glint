@@ -1,0 +1,14 @@
+# Cargo output and local release bundles
+/target/
+/dist/
+/Glint-Icon.zip
+
+# Developer caches and local credentials
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.local
+*.p12
+*.p8

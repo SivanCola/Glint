@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -euo pipefail
+cd -- "${0:A:h:h:h}"
+if ! command -v cargo >/dev/null; then . "$HOME/.cargo/env"; fi
+mkdir -p docs/m3/matrix
+cargo build --locked --offline -p monitor-ui --release --features snapshots --example matrix
+for layout in 0 1 2; do
+  for theme in 0 1; do
+    for scale in 1 2; do
+      for sample in normal mini large missing; do
+        target/release/examples/matrix "$layout" "$theme" "$sample" --scale "$scale" --snap "docs/m3/matrix/$layout-$theme-$sample-${scale}x.png"
+      done
+    done
+  done
+done

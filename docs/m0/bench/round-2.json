@@ -1,0 +1,50 @@
+{
+  "hide": {
+    "seconds": 600.005193916,
+    "cpu": 0.001046754827627811,
+    "cpu_p95": 0.003666267716549113,
+    "cpu_max": 0.01058857316126617,
+    "irq_per_s": 0.3349971000886698,
+    "idle_per_s": 0.0,
+    "frames": 0,
+    "footprint_p95": 19989440,
+    "rss_p95": 80576512,
+    "backend": "Some(\"Metal on Apple M4 Max (IntegratedGpu), PostMultiplied, Bgra8Unorm\")"
+  },
+  "lock": {
+    "seconds": 600.005219,
+    "cpu": 0.0010287479960514568,
+    "cpu_p95": 0.0035235195333700115,
+    "cpu_max": 0.008274294700660247,
+    "irq_per_s": 0.33499708608367956,
+    "idle_per_s": 0.0,
+    "frames": 0,
+    "footprint_p95": 20251608,
+    "rss_p95": 81297408,
+    "backend": "Some(\"Metal on Apple M4 Max (IntegratedGpu), PostMultiplied, Bgra8Unorm\")"
+  },
+  "edit": {
+    "seconds": 600.005225875,
+    "cpu": 0.939115723275477,
+    "cpu_p95": 1.0024753862960287,
+    "cpu_max": 1.0311642792676987,
+    "irq_per_s": 104.4224238357764,
+    "idle_per_s": 0.0,
+    "frames": 0,
+    "footprint_p95": 20382656,
+    "rss_p95": 81199104,
+    "backend": "Some(\"Metal on Apple M4 Max (IntegratedGpu), PostMultiplied, Bgra8Unorm\")"
+  },
+  "demo": {
+    "seconds": 600.0052355,
+    "cpu": 0.1739813360345253,
+    "cpu_p95": 0.2335937678780123,
+    "cpu_max": 0.30721454517804103,
+    "irq_per_s": 13.2682175570783,
+    "idle_per_s": 0.0,
+    "frames": 601,
+    "footprint_p95": 285983704,
+    "rss_p95": 81870848,
+    "backend": "Some(\"Metal on Apple M4 Max (IntegratedGpu), PostMultiplied, Bgra8Unorm\")"
+  }
+}
