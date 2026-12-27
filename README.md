@@ -4,15 +4,11 @@
 
 <h1 align="center">Glint · 灵犀</h1>
 
-<p align="center">A floating system monitor for macOS, built with Rust and Rune.</p>
+<p align="center">See CPU load, memory usage and network speeds in a floating window on your Mac.</p>
 
-<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6">Release notes</a></p>
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#glint-in-action">Watch the demo</a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6">Release notes</a></p>
 
-See CPU load, memory use and network traffic in a corner of your desktop. Click a reading to see the last 60 seconds. Drag the window out of the way or let clicks pass through it.
-
-| Two rows | Horizontal | Vertical Mini |
-| :---: | :---: | :---: |
-| <img src="docs/m3/hud.png" width="230" alt="Dark two-row layout"> | <img src="docs/m3/line.png" width="370" alt="Light horizontal layout"> | <img src="docs/m3/compact.png" width="128" alt="Vertical Mini with GPU usage"> |
+<p align="center"><img src="docs/media/desktop.jpg" width="100%" alt="Glint on the macOS desktop with four live readings and the 60-second chart open"></p>
 
 **M3 preview, build 6** · Apple silicon (arm64) · macOS 14 or later, tested on an M4 Max with macOS 27.2.1. The app interface is currently in Simplified Chinese. The language links switch the documentation.
 
@@ -46,6 +42,24 @@ The button is normally available for [about an hour after an attempted launch](h
 
 **If macOS says the app is damaged, will harm your computer, or contains malware**, stop. Do not override that alert. Discard the copy. For a damaged download, get a fresh copy from the release page and verify it again. If the warning persists, [report it](https://github.com/SivanCola/Glint/issues) with the exact message and your macOS version. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
 
+## Glint in action
+
+Drag the window into place and right-click to switch to Mini. Click CPU to see the last minute of activity. Turn on click-through to work in the window underneath.
+
+<p align="center"><img src="docs/media/demo.gif" width="640" alt="Glint moves across the desktop, shrinks to Mini, opens CPU history and enables click-through"></p>
+
+<p align="center"><sub>Recorded on macOS with live readings and scripted input.</sub></p>
+
+### Window layouts
+
+With the default three readings, Mini reduces the two-row window from 260 × 58 to 190 × 40 points. Use a single row along the top of your screen or stack readings beside another window.
+
+| Standard | Mini |
+| :---: | :---: |
+| <img src="docs/media/standard.png" width="260" alt="Standard layout with CPU, memory and network speeds"> | <img src="docs/media/mini.png" width="190" alt="The same readings in Mini"> |
+| **Horizontal** | **Vertical** |
+| <img src="docs/media/horizontal.png" width="371" alt="A single row in light mode"> | <img src="docs/media/vertical.png" width="142" alt="Vertical Mini with GPU usage"> |
+
 ## Use Glint
 
 - **Choose readings.** Right-click to switch to Mini, or choose **悬浮窗设置** (Settings) → **常驻指标** (Visible metrics). Pick one to four and use the arrows to reorder them. Click **完成** to save or **取消** to discard the preview.
@@ -53,13 +67,34 @@ The button is normally available for [about an hour after an attempted launch](h
 - **Keep working.** **固定位置** locks the position while keeping clicks active. **鼠标穿透** passes clicks to the window underneath. **隐藏悬浮窗** hides the panel and pauses sampling.
 - **Find it again.** Reopen `Glint.app` in Applications to restore the panel, turn off click-through and open Settings. Choose **退出灵犀 · Glint** from the right-click menu to quit.
 
-<p align="center"><img src="docs/m3/detail.png" width="330" alt="GPU history, memory pressure, CPU temperature, fan speed and disk usage"></p>
+### Live charts
+
+| CPU | Network |
+| :---: | :---: |
+| <img src="docs/media/cpu.png" width="345" alt="CPU load over the last minute"> | <img src="docs/media/network.png" width="345" alt="Download and upload rates over the last minute"> |
+
+<details>
+<summary>View memory and GPU charts</summary>
+
+| Memory | GPU |
+| :---: | :---: |
+| <img src="docs/media/memory.png" width="345" alt="Memory usage and pressure"> | <img src="docs/media/gpu.png" width="345" alt="GPU utilization over the last minute"> |
+
+</details>
+
+### Appearance and visible metrics
+
+Preview changes on the desktop as you adjust the theme, text size and opacity. Pick up to four readings and arrange them in the order you prefer.
+
+| Appearance · Dark | Visible metrics · Light |
+| :---: | :---: |
+| <img src="docs/media/appearance.png" width="385" alt="Dark appearance settings"> | <img src="docs/media/metrics.png" width="385" alt="Light settings for choosing and ordering metrics"> |
 
 Glint keeps the last minute of readings in memory. By default, it writes no metrics log and uploads no telemetry. Normal monitoring requires no administrator, Accessibility or Screen Recording privileges. Launch at login and global shortcuts are opt-in.
 
 ## Build from source
 
-Install Apple’s Command Line Tools and [Rust via rustup](https://rustup.rs/). The project pins Rust 1.99.1 and the Rune revision. The first build downloads dependencies.
+Glint is built with Rust and Rune. Install Apple’s Command Line Tools and [Rust via rustup](https://rustup.rs/). The project pins Rust 1.99.1 and the Rune revision. The first build downloads dependencies.
 
 ```sh
 git clone https://github.com/SivanCola/Glint.git
