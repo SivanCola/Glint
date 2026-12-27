@@ -3,7 +3,7 @@ use crate::{
     iokit::{self, Smc},
     probe,
 };
-use monitor_metrics::{Fans, Issue, Metric, Observation, Reading};
+use glint_metrics::{Fans, Issue, Metric, Observation, Reading};
 
 unsafe extern "C" {
     fn mon_capacity(out: *mut u64) -> i32;

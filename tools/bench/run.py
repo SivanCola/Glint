@@ -19,7 +19,7 @@ TIMEBASE = (c.c_uint32 * 2)()
 if LIB.mach_timebase_info(c.byref(TIMEBASE)) or not all(TIMEBASE):
     raise RuntimeError("missing mach timebase")
 SECONDS = TIMEBASE[0] / TIMEBASE[1] / 1e9
-BINARY = Path("target/release/monitor")
+BINARY = Path("target/release/glint-m0")
 MODES = {"hide": "Hidden", "lock": "Locked", "edit": "Edit", "demo": "Demo"}
 
 

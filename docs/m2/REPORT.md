@@ -1,6 +1,6 @@
 # M2 原生诊断版验收
 
-2026-12-27，Apple M4 Max、64 GiB、macOS 27.2.1、内置 Retina 屏。沿用 Rust + Rune 的原生 CPU 渲染和 AppKit 窗口。交付[签名应用](../../target/m2/Rune%20Monitor.app)与[压缩包](../../target/m2/Rune-Monitor-M2-arm64.zip)。[快速上手](../quickstart.md) · [指标字典](METRICS.md) · [复测步骤](../../tools/m2/README.md)
+2026-12-27，Apple M4 Max、64 GiB、macOS 27.2.1、内置 Retina 屏。沿用 Rust + Rune 的原生 CPU 渲染和 AppKit 窗口。交付[签名应用](../../dist/history/m2/Rune%20Monitor.app)与[压缩包](../../dist/history/m2/Rune-Monitor-M2-arm64.zip)。[快速上手](../quickstart.md) · [指标字典](METRICS.md) · [复测步骤](../../tools/m2/README.md)
 
 ## 窗口大小
 

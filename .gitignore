@@ -1,7 +1,6 @@
 # Cargo output and local release bundles
 /target/
 /dist/
-/Glint-Icon.zip
 
 # Developer caches and local credentials
 .ruff_cache/

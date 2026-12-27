@@ -1,0 +1,12 @@
+[package]
+name = "glint"
+default-run = "glint"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+glint-ui.workspace = true
+glint-macos.workspace = true
+glint-metrics.workspace = true
+libc = "0.2"

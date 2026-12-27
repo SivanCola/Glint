@@ -16,7 +16,7 @@
 | 结果 | arm64 Mach-O，53,625,088 字节。运行时已确认 Metal 和 CPU 两种渲染器。构建未要求额外安装独立 metal 编译器 |
 | 检查 | cargo fmt、Clippy 拒绝警告、7 个单元测试、Release 构建通过。另用 swiftc 拒绝测试工具编译警告，Ruff 检查采样脚本 |
 
-可执行文件 SHA-256 与[最终基准元数据](m0/optimized/meta.json)一同保存。Rust 版本固定在 rust-toolchain.toml。项目位于已有 Git 工作区下的独立目录，复测时从该目录运行命令，无需变更父仓库或其他项目。
+可执行文件 SHA-256 与[最终基准元数据](m0/optimized/meta.json)一同保存。Rust 版本固定在 rust-toolchain.toml。历史测量保留原始元数据。当前工程是独立 Glint 仓库，复测时从仓库根目录执行以下命令。
 
 ## T02–T03　交互验收
 
@@ -42,7 +42,7 @@
 cargo build --workspace --release --locked
 mkdir -p target/m0
 swiftc -warnings-as-errors tools/underlay/main.swift -o target/m0/underlay
-target/m0/underlay target/release/monitor
+target/m0/underlay target/release/glint-m0
 ```
 
 ## T04　性能验证

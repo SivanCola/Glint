@@ -87,16 +87,16 @@ static OSStatus hotkey(EventHandlerCallRef next, EventRef event,
     notify(key.id==2 ? Shortcut : key.id==3 ? ToggleVisible : TogglePass, 0, 0);
   return noErr;
 }
-@interface MonitorActions : NSObject
+@interface GlintActions : NSObject
 @end
-@implementation MonitorActions
+@implementation GlintActions
 - (void)performAction:(NSMenuItem *)item {
   notify((int)item.tag, 0, 0);
 }
 @end
 static void menuAt(NSPoint point) {
   NSMenu *menu = [[NSMenu alloc] initWithTitle:@"灵犀 · Glint"];
-  MonitorActions *target = [MonitorActions new];
+  GlintActions *target = [GlintActions new];
   NSArray *titles = @[
     @"系统概览", mini ? @"切换为标准窗口" : @"切换为 Mini 窗口", fixed ? @"允许拖动" : @"固定位置", @"鼠标穿透", @"隐藏悬浮窗",
     @"悬浮窗设置…", @"退出灵犀 · Glint"
@@ -199,7 +199,7 @@ void mon_attach(int role, int number, Notify callback) {
   notify = callback;
   NSWindow *w = [NSApp windowWithWindowNumber:number];
   if (!w) {
-    NSLog(@"Monitor: missing window %d", number);
+    NSLog(@"Glint: missing window %d", number);
     return;
   }
   w.animationBehavior = NSWindowAnimationBehaviorNone;

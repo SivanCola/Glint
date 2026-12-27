@@ -1,6 +1,6 @@
 use super::*;
-use monitor_macos::displays::Screen;
-use monitor_metrics::ALL;
+use glint_macos::displays::Screen;
+use glint_metrics::ALL;
 #[derive(Clone, Default)]
 pub(in crate::v2) struct Draft {
     pub tab: usize,

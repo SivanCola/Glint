@@ -39,14 +39,14 @@ fn main() {
     assert!(
         Command::new("xcrun")
             .args(["ar", "rcs"])
-            .arg(out.join("libmonitor_native.a"))
+            .arg(out.join("libglint_native.a"))
             .args(objects)
             .status()
             .unwrap()
             .success()
     );
     println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=monitor_native");
+    println!("cargo:rustc-link-lib=static=glint_native");
     for framework in [
         "AppKit",
         "Carbon",

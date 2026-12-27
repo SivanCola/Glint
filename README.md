@@ -1,8 +1,8 @@
-<img src="packaging/Glint.png" alt="灵犀 · Glint" width="112">
+<img src="Icon/Glint.iconset/icon_128x128@2x.png" alt="灵犀 · Glint" width="112">
 
 # 灵犀 · Glint · macOS 桌面性能悬浮窗
 
-**M3 桌面体验版**　[打开应用](target/m3/Glint.app) · [压缩包](target/m3/Glint-M3-arm64.zip) · [启动或首次构建](Run-M3.command) · [观看两分钟演示](target/m3/Glint-M3.mp4) · [使用说明](docs/quickstart.md) · [开发计划](docs/IMPLEMENTATION_PLAN.md) · [验收记录](docs/m3/REPORT.md)
+**M3 桌面体验版 · 构建 6**　[打开应用](dist/Glint.app) · [压缩包](dist/Glint-M3-arm64.zip) · [启动或首次构建](Run.command) · [观看两分钟演示](dist/Glint-M3.mp4) · [使用说明](docs/quickstart.md) · [开发计划](docs/IMPLEMENTATION_PLAN.md) · [验收记录](docs/m3/REPORT.md)
 
 Rust + Rune 原生监控小窗，CPU 绘制，按需读取硬件。右键切换 Mini 或进入设置，单击任意常驻指标查看一分钟趋势。隐藏或穿透之后重新打开应用即可找回。默认无需菜单栏、辅助功能、录屏或管理员授权。
 
@@ -12,9 +12,34 @@ Rust + Rune 原生监控小窗，CPU 绘制，按需读取硬件。右键切换 
 
 七项常驻指标中任选 1–4 项排序，内存压力附在内存上。选择屏幕、四角位置、层级、全屏行为，支持只读多屏同步。更改会在实际小窗预览。登录启动和三个全局快捷键默认关闭。
 
-使用 Rust 1.99.1、Apple Command Line Tools 和 macOS SDK。在项目目录运行 `./tools/build-local` 构建本机签名包，输出为 `target/m3/Glint.app`。开发调试可运行 `cargo run --release --locked --bin rune-monitor`。系统登录项使用打包后的应用。详见 [M3 测试工具](tools/m3/README.md)。
+## 启动与打包
 
-[M2 指标字典](docs/m2/METRICS.md) · [M2 诊断记录](docs/m2/REPORT.md) · [M1 试用记录](docs/m1/REPORT.md)。旧包和本地演示位于忽略版本控制的 target 下。请先退出旧进程，新版读取旧版配置后会保存为版本 3。
+在 Finder 双击 [Run.command](Run.command)。本机已有构建时直接打开，首次构建需要 Rust 1.99.1、Apple Command Line Tools 与 macOS SDK。先退出正在运行的旧版。旧入口 Run-M3.command 转到相同启动脚本。
+
+```sh
+./tools/build-local           # 编译并为本机应用临时签名
+./tools/build-local --zip     # 同时生成压缩包和 SHA-256 校验文件
+./Run.command                 # 启动 Glint
+```
+
+开发调试可用 `cargo run --release --locked --bin glint`。登录项使用应用包。本机构建使用临时标识 `local.glint.preview`，未公证，未对外发布。旧版用户的配置兼容与登录项说明见[使用说明](docs/quickstart.md)。
+
+## 工程目录
+
+| 路径 | 内容 |
+| --- | --- |
+| [apps/glint](apps/glint/) | 当前应用主入口、配置、采样调度，以及独立的 glint-m0 技术验证程序 |
+| [crates](crates/) | glint-macos 封装系统能力，glint-metrics 负责指标和历史，glint-ui 负责 Rune 视图 |
+| [Icon](Icon/README.md) | 图标原稿、PNG、多尺寸 iconset 和构建使用的 ICNS |
+| [packaging](packaging/) | 应用标识、可执行文件名、版本和图标声明 |
+| [tools](tools/) | 本地构建、性能测量和各阶段复测工具。当前入口见 [M3 测试](tools/m3/README.md) |
+| [docs](docs/) | 交互原型、开发计划、指标口径、验收报告和截图 |
+| `dist/` | 本机应用、ZIP、校验文件、演示和图标压缩包。旧版保存在 `dist/history/m0` 至 `m3` |
+| `target/` | Cargo 缓存和本地复测的临时输出 |
+
+源码和验证资料纳入 Git，`dist/`、`target/` 和开发缓存仅在本机保留。克隆后可重新构建当前应用。本地历史包、录制帧和演示不随克隆分发。整理前的源码基线为 Git 标签 `m3-build5`。
+
+[设计原型](docs/design-v2/index.html) · [M2 指标字典](docs/m2/METRICS.md) · [M2 诊断记录](docs/m2/REPORT.md) · [M1 试用记录](docs/m1/REPORT.md)
 
 ---
 
@@ -66,5 +91,5 @@ cargo build --workspace --release --locked
 
 - [M0 验收报告](docs/baseline.md) 包含构建、原生交互、性能、对照试验和复测命令。
 - [开发计划](docs/IMPLEMENTATION_PLAN.md) 记录 M0–M5 的分工和后续验收范围。
-- `apps/monitor` 管理进程及终端命令，`crates/ui` 负责 Rune 界面和窗口切换，`crates/macos` 封装只读系统接口。Swift 和 Python 仅供独立测试，应用本身使用 Rust。
+- `apps/glint` 管理进程及终端命令，`crates/ui` 负责 Rune 界面和窗口切换，`crates/macos` 封装只读系统接口。Swift 和 Python 仅供独立测试，应用本身使用 Rust。
 - M0 暂不包含真实 CPU/内存/网速面板、配置持久化、开机启动、多屏管理和签名安装包。

@@ -1,5 +1,5 @@
-use monitor_macos::events::Event;
-use monitor_ui::v2::Preferences;
+use glint_macos::events::Event;
+use glint_ui::v2::Preferences;
 use std::os::unix::{fs::PermissionsExt, io::AsRawFd, net::UnixDatagram};
 use std::sync::mpsc::Sender;
 use std::{
@@ -201,12 +201,25 @@ pub fn save(base: &Path, p: &Preferences) -> io::Result<()> {
     Ok(())
 }
 
+// Reuse an existing profile and its single-instance lock in place.
+fn profile_root(support: &Path) -> PathBuf {
+    let glint = support.join("Glint");
+    let legacy = support.join("RuneMonitor");
+    if !glint.is_dir() && legacy.is_dir() {
+        legacy
+    } else {
+        glint
+    }
+}
 pub fn directory() -> io::Result<PathBuf> {
-    let path = if let Some(p) = std::env::var_os("RUNE_MONITOR_TEST_HOME") {
+    let path = if let Some(p) =
+        std::env::var_os("GLINT_TEST_HOME").or_else(|| std::env::var_os("RUNE_MONITOR_TEST_HOME"))
+    {
         PathBuf::from(p)
     } else {
-        PathBuf::from(std::env::var_os("HOME").ok_or(io::ErrorKind::NotFound)?)
-            .join("Library/Application Support/RuneMonitor")
+        let support = PathBuf::from(std::env::var_os("HOME").ok_or(io::ErrorKind::NotFound)?)
+            .join("Library/Application Support");
+        profile_root(&support)
     };
     fs::create_dir_all(&path)?;
     Ok(path)
@@ -234,7 +247,7 @@ pub fn claim(base: &Path, tx: Sender<Event>) -> io::Result<Option<fs::File>> {
             }
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
-        return Err(io::Error::other("could not contact active monitor"));
+        return Err(io::Error::other("could not contact active Glint instance"));
     }
     if let Ok(meta) = fs::symlink_metadata(&socket) {
         use std::os::unix::fs::FileTypeExt;
@@ -299,11 +312,26 @@ mod tests {
         );
     }
     #[test]
+    fn choose_profile_without_copying() {
+        let base = std::env::temp_dir().join(format!(
+            "glint-profile-{}-{}",
+            std::process::id(),
+            glint_macos::counters::now().as_nanos()
+        ));
+        fs::create_dir(&base).unwrap();
+        assert_eq!(profile_root(&base), base.join("Glint"));
+        fs::create_dir(base.join("RuneMonitor")).unwrap();
+        assert_eq!(profile_root(&base), base.join("RuneMonitor"));
+        fs::create_dir(base.join("Glint")).unwrap();
+        assert_eq!(profile_root(&base), base.join("Glint"));
+        fs::remove_dir_all(base).unwrap();
+    }
+    #[test]
     fn recover() {
         let dir = std::env::temp_dir().join(format!(
             "rm-config-{}-{}",
             std::process::id(),
-            monitor_macos::counters::now().as_nanos()
+            glint_macos::counters::now().as_nanos()
         ));
         fs::create_dir(&dir).unwrap();
         let p = Preferences {

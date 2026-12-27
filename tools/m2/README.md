@@ -1,6 +1,6 @@
 # M2 原生复测
 
-在项目根目录运行。使用 Apple Silicon、已锁定的 Rust 及 Command Line Tools。GUI 复测要有空闲单屏会话，打开偏好窗口时会切换应用焦点。外部点击会按正常交互收起详情。测试脚本仅向自身应用队列发送事件，不向其他程序投递输入。截图需要执行工具有录屏权限，应用本身不需要。
+M2 的原始输入探针依赖旧布局，保留用于历史对照。当前源码使用 M3 的界面复测工具，旧版试用包保存在 `dist/history/m2`。在项目根目录运行。使用 Apple Silicon、已锁定的 Rust 及 Command Line Tools。GUI 复测要有空闲单屏会话，打开偏好窗口时会切换应用焦点。外部点击会按正常交互收起详情。测试脚本仅向自身应用队列发送事件，不向其他程序投递输入。截图需要执行工具有录屏权限，应用本身不需要。
 
 ```sh
 cargo fmt --all -- --check
@@ -8,11 +8,11 @@ cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 cargo test --workspace --locked --offline
 cargo build --workspace --release --locked --offline
 tools/build-local
-codesign --verify --strict 'target/m2/Rune Monitor.app'
-cargo run --locked --offline --release -p monitor-macos --example audit
+codesign --verify --strict 'dist/Glint.app'
+cargo run --locked --offline --release -p glint-macos --example audit
 sandbox-exec -p '(version 1)(allow default)(deny iokit-open)' target/release/examples/audit
-tools/m2/build-test
-python3 -u tools/m2/verify.py --seconds 65
+tools/m3/build-test
+M3_PASSIVE_PREFS=1 python3 -B tools/m3/verify.py
 ```
 
 - audit 反复创建与注销压力源，读取当前四种扩展数据。每行 open 与 closed 四个数依次代表采集器拥有的 CF 对象、IOService、SMC 连接和压力订阅。只限制测试子进程即可验证 SMC 受限时的其他数据。
@@ -29,7 +29,7 @@ target/m2/load
 ```sh
 profile=$(mktemp -d /tmp/rune-mini.XXXXXXXX)
 echo '2 120 110 false true false false 94 255 true' > "$profile/settings"
-RUNE_MONITOR_TEST_HOME="$profile" 'target/m2/Rune Monitor.app/Contents/MacOS/rune-monitor' &
+RUNE_MONITOR_TEST_HOME="$profile" 'dist/history/m2/Rune Monitor.app/Contents/MacOS/rune-monitor' &
 pid=$!
 python3 tools/m1/profile.py "$pid" 60 --warmup 5
 ```

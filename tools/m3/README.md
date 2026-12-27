@@ -11,7 +11,7 @@ tools/m3/matrix
 tools/m3/build-test
 M3_PASSIVE_PREFS=1 python3 -B tools/m3/verify.py
 tools/build-local
-codesign --verify --strict 'target/m3/Glint.app'
+codesign --verify --strict 'dist/Glint.app'
 ```
 
 - matrix 只为截图例程启用 Rune 的快照工具。以实际 HUD 视图绘制 48 张固定输入 PNG。文件名依次表示布局（0 双行、1 横排、2 竖排）、主题（0 深、1 浅）、样本和缩放。normal 和 mini 含 100% 与内存警告，large 含三位温度和五位转速，missing 使用 42% 不透明度与缺样。默认应用不包含样本。
@@ -34,7 +34,7 @@ python3 -B tools/m3/record.py
 tools/m3/render-demo /tmp/m3-desktop.XXXXXXXX
 ```
 
-第二行使用第一行打印的实际目录。需提前赋予录制工具截屏权限并安装 ffmpeg。仅按测试进程窗口号采集，系统桌面和其他应用画面不入片。按每秒两组采集，Swift 绘制标题和示意工作区，ffmpeg 编码 24 fps。若切换空间时捕获的表面临时消失，会使用最近的后续有效画面，主动隐藏段保留空白。
+第二行使用第一行打印的实际目录。本机原始帧也已归档，可用 `tools/m3/render-demo dist/history/m3/recording` 重新生成 `dist/Glint-M3.mp4`。需提前赋予录制工具截屏权限并安装 ffmpeg。仅按测试进程窗口号采集，系统桌面和其他应用画面不入片。按每秒两组采集，Swift 绘制标题和示意工作区，ffmpeg 编码 24 fps。若切换空间时捕获的表面临时消失，会使用最近的后续有效画面，主动隐藏段保留空白。
 
 ## 专项验收
 

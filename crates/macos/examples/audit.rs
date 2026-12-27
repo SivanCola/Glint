@@ -1,6 +1,6 @@
 //! Read-only resource accounting, run outside the product process.
-use monitor_macos::{pressure, sensors};
-use monitor_metrics::EXTRA;
+use glint_macos::{pressure, sensors};
+use glint_metrics::EXTRA;
 fn main() {
     let initial = sensors::resources();
     for i in 1..=50 {

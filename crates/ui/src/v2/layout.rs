@@ -1,5 +1,5 @@
 use super::*;
-use monitor_metrics::ALL;
+use glint_metrics::ALL;
 
 #[derive(Clone, Copy)]
 pub struct Cell {

@@ -1,5 +1,5 @@
 //! M1 transition fixtures. No system network settings are changed.
-use monitor_metrics::{History, Raw, Sampler, physical};
+use glint_metrics::{History, Raw, Sampler, physical};
 use std::time::Duration;
 
 fn sample(links: &[(&str, u64, u64)]) -> Raw {

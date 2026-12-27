@@ -19,7 +19,7 @@
 下面的命令只限制子进程。测试时由操作系统拒绝打开 IOKit 用户连接，未修改系统权限设置。
 
 ```sh
-sandbox-exec -p '(version 1)(allow default)(deny iokit-open)' target/release/monitor --probe
+sandbox-exec -p '(version 1)(allow default)(deny iokit-open)' target/release/glint-m0 --probe
 ```
 
 [实际输出](m0/deny.txt) 包括 SMC 的 IOServiceOpen 0xe00002e2、有效 GPU 读数和压力等级。进程正常结束。该测试覆盖一次性诊断的部分失败。真实 App Sandbox、签名、公证、无风扇实机及 Intel 仍未测。任何读取失败都不得作为申请管理员权限的理由。

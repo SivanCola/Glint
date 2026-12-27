@@ -16,7 +16,7 @@ static _Atomic unsigned subscriptions;
 void *mon_watch(void (*changed)(void *, unsigned), void *context) {
   @autoreleasepool {
     PressureWatch *watch = [PressureWatch new];
-    watch.queue = dispatch_queue_create("monitor.pressure", DISPATCH_QUEUE_SERIAL);
+    watch.queue = dispatch_queue_create("glint.pressure", DISPATCH_QUEUE_SERIAL);
     watch.done = dispatch_semaphore_create(0);
     watch.source = dispatch_source_create(DISPATCH_SOURCE_TYPE_MEMORYPRESSURE, 0,
       DISPATCH_MEMORYPRESSURE_NORMAL | DISPATCH_MEMORYPRESSURE_WARN |

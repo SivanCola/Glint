@@ -4,9 +4,11 @@
 
 用户在全屏写代码、编译或下载文件时，只需看一眼桌面角落，就能知道 CPU 和内存是否吃紧、网络是否还在传输。正常工作时，鼠标和键盘仍交给正在使用的应用。无需打开菜单栏，也无需授予屏幕录制或辅助功能权限才能查看基础指标。
 
+**工程基线**　M3 构建 5 已用本地 Git 标签 `m3-build5` 保存。构建 6 统一工程命名和打包路径，保留原生交互与待实测项。当前包位于 `dist/`，原始构建和演示素材位于 `dist/history/`。详见[工程说明](../README.md)。
+
 ## 1. 交付目标与范围
 
-已确定采用 Rust + Rune，优先支持 macOS。交互依据 [V2 方案](design-v2/README.md) 和[浏览器原型](design-v2/index.html)，原型导航、示例读数、教学控件不进入原生常驻区。下列首版范围、默认值、工期及性能预算为开发建议。产品中文名为「灵犀」，英文名为 Glint。目录名 rust-rune-monitor 和内部配置目录保持不变，正式 Bundle ID 在分发前确定。
+已确定采用 Rust + Rune，优先支持 macOS。交互依据 [V2 方案](design-v2/README.md) 和[浏览器原型](design-v2/index.html)，原型导航、示例读数、教学控件不进入原生常驻区。下列首版范围、默认值、工期及性能预算为开发建议。产品中文名为「灵犀」，英文名为 Glint。工程已合并至独立 Git 仓库 Glint，当前本地应用标识为 local.glint.preview。正式分发标识仍由 M5 确定。
 
 | 交付节点 | 可亲手验证的成果 | 单人估算 |
 | --- | --- | --- |
@@ -62,7 +64,7 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 | 建议路径 | 模块责任 | 边界 |
 | --- | --- | --- |
-| apps/monitor | 入口、实例生命周期、依赖组装、配置迁移 | 唯一组装层，负责退出和取消任务 |
+| apps/glint | 入口、实例生命周期、依赖组装、配置迁移 | 唯一组装层，负责退出和取消任务 |
 | crates/metrics | 指标模型、增量计算、调度、60 秒历史 | 纯 Rust，无 Rune 和 AppKit 依赖，可用虚拟时钟测试 |
 | crates/macos | Mach、sysctl、IOKit、SMC、屏幕、登录项和快捷键 | 只读采集，所有原生句柄在此释放，记录不安全调用前提 |
 | crates/ui | Rune 面板、设置、主题、趋势图、输入状态 | 订阅快照并发出用户操作，禁止从绘制回调读取系统信息 |
@@ -102,9 +104,9 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
-| [x] | T01 | 建工作区，锁定依赖。根 Cargo.toml、Cargo.lock、rust-toolchain.toml、monitor/main.rs | 无 | 空缓存构建一次，锁文件重建一次，启动最小 Rune 窗口，记录 SDK、编译耗时及磁盘占用 |
+| [x] | T01 | 建工作区，锁定依赖。根 Cargo.toml、Cargo.lock、rust-toolchain.toml、apps/glint/src/bin/glint-m0/main.rs | 无 | 空缓存构建一次，锁文件重建一次，启动最小 Rune 窗口，记录 SDK、编译耗时及磁盘占用 |
 | [x] | T02 | 建小型面板和独立点击探针。ui/panel.rs、tools/underlay | T01 | 在下层窗口持续输入，点击数据区 100 次，下层收到 100 次且键盘焦点未变 |
-| [x] | T03 | 验证交互区和恢复。ui/input.rs、monitor/lifecycle.rs | T02 | 拖动把手 20 次，无误点、卡住或抢焦点。锁定后点击原把手穿透，重开可解锁 |
+| [x] | T03 | 验证交互区和恢复。ui/input.rs、apps/glint/src/bin/glint-m0/lifecycle.rs | T02 | 拖动把手 20 次，无误点、卡住或抢焦点。锁定后点击原把手穿透，重开可解锁 |
 
 **检查点 A**　展示小窗与普通窗口同时工作。若局部穿透存在缺陷，保留全穿透和显式编辑切换供排查，继续修复局部穿透后再验收。
 
@@ -117,7 +119,7 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 ### M1　首个可日用版本（V2）
 
-**落地路径**　[使用说明](quickstart.md) · [验证记录](m1/REPORT.md) · [复测步骤](../tools/m1/README.md)。新入口为 apps/monitor/src/bin/rune-monitor.rs，M0 保留原入口。M1 三个窗口共用一个采样器，采样时钟为 1 秒，内存压力先读取系统快照，M2 仍负责事件订阅和完整状态。M1 内部包采用本机临时签名，保留 Apple Silicon 优先范围。
+**落地路径**　[使用说明](quickstart.md) · [验证记录](m1/REPORT.md) · [复测步骤](../tools/m1/README.md)。新入口为 apps/glint/src/main.rs，M0 保留原入口。M1 三个窗口共用一个采样器，采样时钟为 1 秒，内存压力先读取系统快照，M2 仍负责事件订阅和完整状态。M1 内部包采用本机临时签名，保留 Apple Silicon 优先范围。
 
 **验收标记**　勾选代表实现及本阶段验证已完成。T08 的隧道开关与网卡变化、T09 的休眠与慢采样通过计数器及虚拟时钟回放验证。T11 用 Launch Services 打开签名包，以禁止出站 IP 的子进程验证无网络依赖。真实 Surge 开关、断网重连和整机睡眠列为后续专用环境复测项。
 
@@ -142,19 +144,19 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
-| [x] | T09 | 统一订阅、节流、休眠恢复。monitor/src/bin/rune-monitor.rs、macos/native/events.m | T07、T08 | 双订阅不重复采集。模拟慢采集、睡眠 10 分钟和唤醒，旧值过期，恢复两次有效采样后正常 |
-| [x] | T10 | 记住位置、固定及穿透偏好。monitor/src/m1/config.rs、ui/src/v2/mod.rs | T03、T09 | 移动、固定、穿透、隐藏后再次打开可找回。损坏配置自动使用备份并提示 |
+| [x] | T09 | 统一订阅、节流、休眠恢复。apps/glint/src/main.rs、macos/native/events.m | T07、T08 | 双订阅不重复采集。模拟慢采集、睡眠 10 分钟和唤醒，旧值过期，恢复两次有效采样后正常 |
+| [x] | T10 | 记住位置、固定及穿透偏好。apps/glint/src/config.rs、ui/src/v2/mod.rs | T03、T09 | 移动、固定、穿透、隐藏后再次打开可找回。损坏配置自动使用备份并提示 |
 | [x] | T11 | 打包内部试用版。tools/build-local、docs/quickstart.md | T10 | 从 Finder 启动，断网可用，用户可退出，退出后没有后台采集进程 |
 
-**检查点 D**　已交付[本机试用 .app](../target/m1/Rune%20Monitor.app)、[启动脚本](../Run-M1.command)、基础配置和[已知问题](m1/REPORT.md#仍待验证)。首次试用要求 CPU、内存、网速、三项简短趋势、V2 基础交互和完整恢复路径。此节点不标记 v0.1.0 完成。
+**检查点 D**　已交付[本机试用 .app](../dist/history/m1/Rune%20Monitor.app)、[启动脚本](../Run-M1.command)、基础配置和[已知问题](m1/REPORT.md#仍待验证)。首次试用要求 CPU、内存、网速、三项简短趋势、V2 基础交互和完整恢复路径。此节点不标记 v0.1.0 完成。
 
 ### M2　完整监控与历史（本机诊断版已交付）
 
-[本机应用](../target/m2/Rune%20Monitor.app) · [使用说明](quickstart.md) · [验收记录](m2/REPORT.md) · [逐项字典](m2/METRICS.md) · [测试工具](../tools/m2/README.md)
+[本机应用](../dist/history/m2/Rune%20Monitor.app) · [使用说明](quickstart.md) · [验收记录](m2/REPORT.md) · [逐项字典](m2/METRICS.md) · [测试工具](../tools/m2/README.md)
 
 **新增需求**　标准与 Mini 共用同一份采样、同一种双行布局。Mini 面积减少 49.6%，保留全部读数与事件区域。右键即时切换，设置页完成后保存，恢复默认回到标准。M3 仍负责横排、竖排、内容排序、主题和多屏。
 
-**检查范围**　以下勾选表示 M4 Max 本机实现与本阶段验收完成。调度在 apps/monitor/src/m2/sources.rs，四类扩展来源各有独立在途上限。内存压力用事件更新，基础采样保留 M1 的 1 秒共用时钟。重新打开详情不补造历史。
+**检查范围**　以下勾选表示 M4 Max 本机实现与本阶段验收完成。调度在 apps/glint/src/sources.rs，四类扩展来源各有独立在途上限。内存压力用事件更新，基础采样保留 M1 的 1 秒共用时钟。重新打开详情不补造历史。
 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
@@ -174,15 +176,15 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 ### M3　桌面交互（原生实现已交付）
 
-[本机应用](../target/m3/Glint.app) · [两分钟演示](../target/m3/Glint-M3.mp4) · [使用说明](quickstart.md) · [验收证据](m3/REPORT.md) · [复测步骤](../tools/m3/README.md)
+[本机应用](../dist/Glint.app) · [两分钟演示](../dist/Glint-M3.mp4) · [使用说明](quickstart.md) · [验收证据](m3/REPORT.md) · [复测步骤](../tools/m3/README.md)
 
 **标记说明**　勾选代表实现及列出的本机检查完成。「待实测」代表已有原生代码与回放覆盖，尚需在专用环境执行验收动作。保留 G、H 的真机要求。
 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
 | [x] | T18 | 实现三种布局与主题。ui/src/v2/layout.rs、hud.rs、views.rs | T17 | 对三种尺寸、两种明暗主题、1×/2× 缩放生成截图，覆盖长数字、无数据和透明背景 |
-| [x] | T19 | 实现 Rune 设置与实时预览。ui/src/v2/settings.rs、monitor/src/m1/config.rs、macos/src/counters.rs | T18 | 调整显示项、顺序、字号、透明度、采样间隔、网卡后立即生效，取消、重启与恢复默认均正确 |
-| 待实测 | T20 | 快捷键和登录启动。macos/native/desktop.m、events.m、monitor/src/bin/rune-monitor.rs | T19 | 隐藏、恢复、穿透、冲突重绑、登录启动授权与撤销可复现。拒绝授权时仍可手动启动 |
+| [x] | T19 | 实现 Rune 设置与实时预览。ui/src/v2/settings.rs、apps/glint/src/config.rs、macos/src/counters.rs | T18 | 调整显示项、顺序、字号、透明度、采样间隔、网卡后立即生效，取消、重启与恢复默认均正确 |
+| 待实测 | T20 | 快捷键和登录启动。macos/native/desktop.m、events.m、apps/glint/src/main.rs | T19 | 隐藏、恢复、穿透、冲突重绑、登录启动授权与撤销可复现。拒绝授权时仍可手动启动 |
 
 **检查点 G**　新建测试配置完成首次引导、改布局、锁定、隐藏、重开与退出，不依赖菜单栏。快捷键冲突和登录启动被拒时用户都有恢复路径。
 
@@ -191,7 +193,7 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
 | 待实测 | T21 | 四角吸附与层级。macos/src/displays.rs、macos/native/events.m、desktop.m | T18 | 检查边距、拖离、菜单栏、Dock、桌面图标和常规窗口遮挡。切换三层不丢位置 |
-| 待实测 | T22 | 多屏管理。macos/src/displays.rs、ui/src/v2/mod.rs、monitor/src/m1/config.rs | T19、T21 | 在左右屏、负坐标、不同缩放和主屏更换下插拔 10 次，面板不丢失、不重复、设置按屏恢复 |
+| 待实测 | T22 | 多屏管理。macos/src/displays.rs、ui/src/v2/mod.rs、apps/glint/src/config.rs | T19、T21 | 在左右屏、负坐标、不同缩放和主屏更换下插拔 10 次，面板不丢失、不重复、设置按屏恢复 |
 | 待实测 | T23 | Spaces 与全屏。macos/native/desktop.m、events.m、tools/m3/verify.py | T20、T22 | 全屏开关、切桌面、锁屏、睡眠各循环 10 次，验证显示策略及键盘焦点，记录系统限制 |
 
 **检查点 H**　使用编辑器、终端、浏览器各走一轮真实操作。录制两分钟演示，包含多屏拖拽和误隐藏恢复。演示录制只作为测试手段，产品不依赖录屏权限。

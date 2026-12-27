@@ -1,5 +1,5 @@
 use super::*;
-use monitor_metrics::Reading;
+use glint_metrics::Reading;
 fn value(s: &Model, v: &Sample, m: Metric) -> String {
     if !m.enabled(s.prefs.metrics) {
         return "关".into();
@@ -29,7 +29,7 @@ pub(crate) fn fingerprint(h: &History, p: &Preferences, hint: &str, light: bool)
         "{p:?}-{hint}-{light}-{:?}",
         v.map(|s| (values(s), s.pressure))
     );
-    for m in monitor_metrics::EXTRA {
+    for m in glint_metrics::EXTRA {
         if m.enabled(p.shown) {
             use std::fmt::Write;
             let _ = write!(key, "{:?}", h.series(m).current());

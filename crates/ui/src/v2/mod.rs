@@ -1,8 +1,8 @@
 //! All three surfaces share a single sampler. No continuous animation or cursor polling.
 mod views;
-pub use monitor_macos::events::Preferences;
-use monitor_macos::events::{self, Event};
-use monitor_metrics::{History, Metric, Metric::*};
+pub use glint_macos::events::Preferences;
+use glint_macos::events::{self, Event};
+use glint_metrics::{History, Metric, Metric::*};
 use rune::{
     AppHandle, AppSpec, CloseResponse, CpuFirst, RunOptions, WindowHandle, WindowOptions,
     WindowSpec,
@@ -13,7 +13,7 @@ use std::sync::{
     mpsc::{self, Sender},
 };
 pub mod layout;
-use monitor_macos::displays::{self, Screen};
+use glint_macos::displays::{self, Screen};
 const DETAIL: (f32, f32) = (370., 468.);
 const PREFS: (f32, f32) = (500., 572.);
 #[derive(Clone)]
@@ -226,7 +226,7 @@ impl Desktop {
         let p = *p;
         let light = self.light;
         let screens = self.screens.clone();
-        let interfaces = monitor_macos::counters::interfaces();
+        let interfaces = glint_macos::counters::interfaces();
         self.settings.app.update(move |s, tx| {
             tx.instant();
             s.prefs = p;
@@ -437,7 +437,7 @@ fn detail_target(x: f64, y: f64) -> Option<DetailTarget> {
 }
 #[cfg(feature = "snapshots")]
 pub fn snapshot() {
-    use monitor_metrics::{Fans, Memory, Point, Reading, Sample};
+    use glint_metrics::{Fans, Memory, Point, Reading, Sample};
     let mut args = std::env::args().skip(1);
     let layout = args.next().unwrap().parse().unwrap();
     let theme = args.next().unwrap().parse().unwrap();

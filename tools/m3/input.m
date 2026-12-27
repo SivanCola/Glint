@@ -49,7 +49,7 @@ static void click(int width, int x, int y) {
   fprintf(stderr, "No matching surface for %d %d %d\n", width, x, y);
 }
 __attribute__((constructor)) static void beginTest(void) {
-  if (!getenv("RUNE_MONITOR_TEST_HOME")) return;
+  if (!getenv("GLINT_TEST_HOME")) return;
   [NSNotificationCenter.defaultCenter addObserverForName:NSMenuDidBeginTrackingNotification
     object:nil queue:nil usingBlock:^(NSNotification *note) {
       NSMenu *menu=note.object;

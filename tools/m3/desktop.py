@@ -19,8 +19,8 @@ class Desktop:
         self.log = self.work / "events.log"
         self.env = dict(
             os.environ,
-            RUNE_MONITOR_TEST_HOME=str(self.work),
-            RUNE_MONITOR_TRACE=str(self.trace),
+            GLINT_TEST_HOME=str(self.work),
+            GLINT_TRACE=str(self.trace),
         )
         self.cmd = ["target/m3/diagnostic"]
         self.app = sp.Popen(

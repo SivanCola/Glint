@@ -1,5 +1,5 @@
 use super::*;
-use monitor_metrics::{Sample, rate};
+use glint_metrics::{Sample, rate};
 use rune::{Align, Color, Cx, El, TextStyle, el, text};
 thread_local! {static LIGHT:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
 fn tone(dark: [f32; 3], light: [f32; 3]) -> Color {

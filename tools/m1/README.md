@@ -9,7 +9,8 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 tools/build-local
-codesign --verify --strict 'target/m1/Rune Monitor.app'
+codesign --verify --strict 'dist/Glint.app'
+mkdir -p target/m1
 ```
 
 ## 独立下层窗口
@@ -18,8 +19,8 @@ codesign --verify --strict 'target/m1/Rune Monitor.app'
 
 ```sh
 swiftc -warnings-as-errors tools/m1/input.swift -o target/m1/input
-target/m1/input target/release/rune-monitor
-target/m1/input target/release/rune-monitor --pass
+target/m1/input target/release/glint
+target/m1/input target/release/glint --pass
 ```
 
 ## 数据对照
@@ -30,7 +31,7 @@ target/m1/input target/release/rune-monitor --pass
 profile=$(mktemp -d /tmp/monitor-check.XXXXXXXX)
 clang -O2 -Wall -Werror tools/m1/reference.c -o target/m1/reference
 target/m1/reference 1820 > "$profile/ref.csv" &
-open -gn --env "RUNE_MONITOR_TEST_HOME=$profile" --env "RUNE_MONITOR_TRACE=$profile/trace.csv" 'target/m1/Rune Monitor.app'
+open -gn --env "RUNE_MONITOR_TEST_HOME=$profile" --env "RUNE_MONITOR_TRACE=$profile/trace.csv" 'dist/history/m1/Rune Monitor.app'
 wait
 python3 tools/m1/compare.py "$profile" > "$profile/results.json"
 ```

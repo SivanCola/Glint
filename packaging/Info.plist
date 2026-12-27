@@ -3,10 +3,10 @@
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Glint</string>
 <key>CFBundleDisplayName</key><string>灵犀 · Glint</string>
-<key>CFBundleIdentifier</key><string>local.rune-monitor.preview</string>
+<key>CFBundleIdentifier</key><string>local.glint.preview</string>
 <key>CFBundleExecutable</key><string>Glint</string>
 <key>CFBundleIconFile</key><string>Glint.icns</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>

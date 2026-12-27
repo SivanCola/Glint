@@ -1,5 +1,5 @@
 use super::*;
-use monitor_metrics::{Fans, Reading};
+use glint_metrics::{Fans, Reading};
 use std::time::Duration;
 
 fn current(s: &Model, m: Metric) -> Option<Reading> {
@@ -9,7 +9,7 @@ fn missing(s: &Model, m: Metric) -> &'static str {
     if !m.enabled(s.prefs.metrics) {
         return "已关闭";
     }
-    if monitor_metrics::EXTRA.contains(&m) {
+    if glint_metrics::EXTRA.contains(&m) {
         if let Some(Err(e)) = s.history.series(m).current() {
             return e.label();
         }

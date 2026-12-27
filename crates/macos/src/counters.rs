@@ -1,4 +1,4 @@
-use monitor_metrics::{Memory, Network, Raw, physical};
+use glint_metrics::{Memory, Network, Raw, physical};
 use std::{ffi::CStr, time::Duration};
 
 unsafe extern "C" {
@@ -25,7 +25,7 @@ extern "C" fn append(map: *mut std::ffi::c_void, id: u32, name: *const i8, down:
     }
 }
 pub fn read(mask: u8, pressure: Option<u32>) -> Raw {
-    use monitor_metrics::Metric;
+    use glint_metrics::Metric;
     let mut pages = [0_u64; 5];
     let mut ticks = [[0u32; 4]; 256];
     let mut net = Network::new();
@@ -64,7 +64,7 @@ pub fn read(mask: u8, pressure: Option<u32>) -> Raw {
 }
 
 pub fn interfaces() -> Vec<u32> {
-    let net = read(monitor_metrics::Metric::Network.bit(), None)
+    let net = read(glint_metrics::Metric::Network.bit(), None)
         .net
         .unwrap_or_default();
     let mut names = net

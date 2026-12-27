@@ -2,6 +2,7 @@
 set -euo pipefail
 frames="${1:A}"
 cd -- "${0:A:h:h:h}"
+mkdir -p target/m3 dist
 swiftc -O -warnings-as-errors tools/m3/compose.swift -o target/m3/compose
-target/m3/compose "$frames" | ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgba -s 1600x1000 -framerate 2 -i pipe:0 -vf fps=24 -c:v libx264 -threads 4 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart target/m3/Glint-M3.mp4
-ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,nb_frames target/m3/Glint-M3.mp4
+target/m3/compose "$frames" | ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgba -s 1600x1000 -framerate 2 -i pipe:0 -vf fps=24 -c:v libx264 -threads 4 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart dist/Glint-M3.mp4
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,nb_frames dist/Glint-M3.mp4

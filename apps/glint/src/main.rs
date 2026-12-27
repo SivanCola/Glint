@@ -1,13 +1,11 @@
-#[path = "../m1/config.rs"]
 mod config;
-#[path = "../m2/sources.rs"]
 mod sources;
-use monitor_macos::{
+use glint_macos::{
     counters, displays,
     events::{self, Event},
 };
-use monitor_metrics::{History, Sampler};
-use monitor_ui::v2;
+use glint_metrics::{History, Sampler};
+use glint_ui::v2;
 use std::{
     io::Write,
     sync::mpsc,
@@ -45,8 +43,9 @@ fn main() -> std::io::Result<()> {
         let mut next = Instant::now();
         let mut notice_until = Instant::now() + Duration::from_secs(5);
         let mut hint = notice.to_string();
-        let mut trace =
-            std::env::var_os("RUNE_MONITOR_TRACE").and_then(|p| std::fs::File::create_new(p).ok());
+        let mut trace = std::env::var_os("GLINT_TRACE")
+            .or_else(|| std::env::var_os("RUNE_MONITOR_TRACE"))
+            .and_then(|p| std::fs::File::create_new(p).ok());
         resolve(&mut config, &ui.screens);
         if config != preferences
             && let Err(e) = config::save(&dir, &config)
@@ -268,12 +267,12 @@ fn main() -> std::io::Result<()> {
                     if previous.interval != current.interval {
                         history = History::default();
                     } else {
-                        history.clear_metric(monitor_metrics::Metric::Network);
+                        history.clear_metric(glint_metrics::Metric::Network);
                     }
                     next = Instant::now();
                 }
                 if previous.metrics != current.metrics {
-                    for m in monitor_metrics::ALL {
+                    for m in glint_metrics::ALL {
                         if m.enabled(previous.metrics ^ current.metrics) {
                             history.clear_metric(m);
                         }

@@ -42,7 +42,7 @@ impl Controller {
             && let Some(point) = self
                 .overlay
                 .window_number()
-                .and_then(monitor_macos::panel_origin)
+                .and_then(glint_macos::panel_origin)
         {
             self.position = point;
         }
@@ -154,7 +154,7 @@ pub fn run(x: f32, y: f32, tx: mpsc::Sender<Command>, rx: mpsc::Receiver<Command
     rune::run_windows_with_args(RunOptions { accessory: true }, [], move |_| {
         let frames = Arc::new(AtomicU64::new(0));
         let count = frames.clone();
-        let mut spec = AppSpec::without_init("Monitor M0", SIZE, locked::view);
+        let mut spec = AppSpec::without_init("Glint M0", SIZE, locked::view);
         spec.families = ("sans-serif", "monospace");
         let mut app = spec
             .with_state(Panel {
@@ -169,7 +169,7 @@ pub fn run(x: f32, y: f32, tx: mpsc::Sender<Command>, rx: mpsc::Receiver<Command
             });
         let count = frames.clone();
         let overlay = app.overlay(
-            OverlaySpec::new("Monitor editor", SIZE, view)
+            OverlaySpec::new("Glint editor", SIZE, view)
                 .options(OverlayOptions {
                     display: DisplayTarget::Primary,
                     placement: Some(placement(x, y)),

@@ -1,4 +1,4 @@
-use monitor_ui::{Command, Mode};
+use glint_ui::{Command, Mode};
 use std::io::BufRead;
 use std::sync::mpsc;
 
@@ -40,7 +40,7 @@ pub fn run(x: f32, y: f32) {
         }
         let _ = sender.send(Command::Quit);
     });
-    monitor_ui::run(x, y, tx, rx);
+    glint_ui::run(x, y, tx, rx);
 }
 
 #[cfg(test)]

@@ -1,8 +1,8 @@
 //! A single worker per source, at most one request in flight. IOKit calls
 //! cannot be forcibly interrupted. After a deadline, discard the reply
 //! and never spawn a replacement behind a blocked call.
-use monitor_macos::{counters, events::Event, pressure, sensors};
-use monitor_metrics::{EXTRA, History, Issue, Metric, Observation, Point};
+use glint_macos::{counters, events::Event, pressure, sensors};
+use glint_metrics::{EXTRA, History, Issue, Metric, Observation, Point};
 use std::{
     sync::mpsc::{self, Sender, SyncSender},
     time::Duration,
@@ -211,7 +211,7 @@ impl Sources {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use monitor_metrics::{Metric::*, Reading};
+    use glint_metrics::{Metric::*, Reading};
     #[test]
     fn late_sample_and_reopen_are_isolated() {
         let mut slot = Slot {

@@ -2,7 +2,7 @@
 use std::sync::{OnceLock, mpsc::Sender};
 #[derive(Clone, Copy, Debug)]
 pub enum Event {
-    Measured(monitor_metrics::Metric, u64, monitor_metrics::Point),
+    Measured(glint_metrics::Metric, u64, glint_metrics::Point),
     Click(f64, f64),
     Moved(f64, f64),
     Dismiss,

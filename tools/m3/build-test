@@ -4,7 +4,7 @@ cd -- "${0:A:h:h:h}"
 if ! command -v cargo >/dev/null; then . "$HOME/.cargo/env"; fi
 mkdir -p target/m3
 swiftc -warnings-as-errors tools/m2/list.swift -o target/m3/list
-cargo build --locked --offline --release -p monitor --bin rune-monitor --features monitor-macos/desktop-test
-cp target/release/rune-monitor target/m3/.diagnostic
+cargo build --locked --offline --release -p glint --bin glint --features glint-macos/desktop-test
+cp target/release/glint target/m3/.diagnostic
 mv target/m3/.diagnostic target/m3/diagnostic
-cargo build --locked --offline --release --bin rune-monitor
+cargo build --locked --offline --release --bin glint

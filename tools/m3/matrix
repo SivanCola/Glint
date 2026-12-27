@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "${0:A:h:h:h}"
 if ! command -v cargo >/dev/null; then . "$HOME/.cargo/env"; fi
 mkdir -p docs/m3/matrix
-cargo build --locked --offline -p monitor-ui --release --features snapshots --example matrix
+cargo build --locked --offline -p glint-ui --release --features snapshots --example matrix
 for layout in 0 1 2; do
   for theme in 0 1; do
     for scale in 1 2; do

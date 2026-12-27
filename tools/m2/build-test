@@ -6,7 +6,7 @@ mkdir -p target/m2
 swiftc -warnings-as-errors tools/m2/list.swift -o target/m2/list
 obj="target/m2/input-$(shasum -a 256 tools/m2/input.m | cut -c1-12).o"
 xcrun clang -fobjc-arc -Wall -Wextra -Werror -mmacosx-version-min=14.0 -c tools/m2/input.m -o "$obj"
-cargo rustc -p monitor --locked --offline --release --bin rune-monitor -- -C "link-arg=$PWD/$obj"
-cp target/release/rune-monitor target/m2/.diagnostic
+cargo rustc -p glint --locked --offline --release --bin glint -- -C "link-arg=$PWD/$obj"
+cp target/release/glint target/m2/.diagnostic
 mv target/m2/.diagnostic target/m2/diagnostic
-cargo build --locked --offline --release --bin rune-monitor
+cargo build --locked --offline --release --bin glint
