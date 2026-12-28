@@ -62,7 +62,7 @@ With the default three readings, Mini reduces the two-row window from 260 × 58 
 
 ## Use Glint
 
-- **Choose readings.** Right-click to switch to Mini, or choose **悬浮窗设置** (Settings) → **常驻指标** (Visible metrics). Pick one to four and use the arrows to reorder them. Click **完成** to save or **取消** to discard the preview.
+- **Choose readings.** Right-click to switch to Mini, or choose **悬浮窗设置** (Settings) → **常驻指标** (Visible metrics). Pick one to four readings. Drag a visible reading or focus it and press the up or down arrow key to reorder it. Hidden readings stay below in a fixed order. Click **完成** to save or **取消** to discard the preview.
 - **Explore trends.** Click a reading for CPU, memory, GPU or network history. The lower rows open memory pressure, CPU temperature, fan speed and disk usage. CPU temperature support is currently limited to the M4 Max.
 - **Keep working.** **固定位置** locks the position while keeping clicks active. **鼠标穿透** passes clicks to the window underneath. **隐藏悬浮窗** hides the panel and pauses sampling.
 - **Find it again.** Reopen `Glint.app` in Applications to restore the panel, turn off click-through and open Settings. Choose **退出灵犀 · Glint** from the right-click menu to quit.

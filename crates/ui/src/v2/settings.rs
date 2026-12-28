@@ -1,6 +1,10 @@
 use super::*;
 use glint_macos::displays::Screen;
 use glint_metrics::ALL;
+
+#[path = "items.rs"]
+mod items;
+
 #[derive(Clone, Default)]
 pub(in crate::v2) struct Draft {
     pub tab: usize,
@@ -9,6 +13,7 @@ pub(in crate::v2) struct Draft {
     pub screens: Vec<Screen>,
     pub interfaces: Vec<u32>,
     pub login_status: i32,
+    pub sorting: Option<items::Sorting>,
 }
 fn key_name(code: u32) -> String {
     if code == 0 {
@@ -213,48 +218,6 @@ fn appearance(root: El, p: Preferences) -> El {
         12.,
         muted(),
     ))
-}
-fn items(mut root: El, p: Preferences) -> El {
-    root = root
-        .child(left(
-            24.,
-            144.,
-            format!("已选 {} / 4", p.shown.count_ones()),
-            12.,
-            muted(),
-        ))
-        .child(left(303., 144., "顺序", 12., muted()))
-        .child(left(438., 144., "显示", 12., muted()));
-    for (i, id) in p.order.into_iter().enumerate() {
-        let m = ALL[id as usize];
-        let y = 171. + i as f32 * 44.;
-        let on = m.enabled(p.shown);
-        root = row(root, y, m.name()).child(toggle(432., y, on, m.name(), move |s| {
-            let new = s.prefs.shown ^ m.bit();
-            if (1..=4).contains(&new.count_ones()) {
-                s.prefs.shown = new;
-                if m.enabled(new) {
-                    s.prefs.metrics |= m.bit();
-                }
-            } else {
-                s.draft.note = "常驻小窗至少 1 项，最多 4 项".into();
-            }
-        }));
-        if !m.enabled(p.metrics) {
-            root = root.child(left(127., y + 8., "采集已关", 11., muted()));
-        }
-        if i > 0 {
-            root = root.child(button(275., y, 36., "↑", false, move |s| {
-                s.prefs.order.swap(i, i - 1)
-            }));
-        }
-        if i < 6 {
-            root = root.child(button(319., y, 36., "↓", false, move |s| {
-                s.prefs.order.swap(i, i + 1)
-            }));
-        }
-    }
-    root
 }
 fn sampling(mut root: El, s: &Model) -> El {
     let p = s.prefs;
@@ -475,7 +438,11 @@ pub(super) fn settings(s: &Model) -> El {
     }
     let help = [
         "直接在桌面预览，取消后还原。",
-        "按箭头排序，隐藏的指标仍可在详情查看。",
+        if s.prefs.shown.count_ones() == 1 {
+            "再启用一项即可拖动排序。"
+        } else {
+            "拖动已启用的指标排序，或选中后用上下方向键调整。"
+        },
         "基础间隔控制 CPU、内存和网络。关闭采集会清空该项历史。",
         "可拖动小窗跨屏，按显示器记住位置与外观。",
         "点击录入全局快捷键，Esc 取消录入。",
@@ -483,7 +450,7 @@ pub(super) fn settings(s: &Model) -> El {
     root = root.child(left(24., 110., help, 12., muted()));
     root = match s.draft.tab {
         0 => appearance(root, s.prefs),
-        1 => items(root, s.prefs),
+        1 => items::list(root, s),
         2 => sampling(root, s),
         3 => desktop(root, s),
         _ => behavior(root, s),
