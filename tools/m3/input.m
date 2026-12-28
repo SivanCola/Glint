@@ -16,6 +16,17 @@ static void click(int width, int x, int y) {
         isARepeat:NO keyCode:x];
     [NSApp postEvent:e atStart:NO];return;
   }
+  // Post separate phases so tests can observe previews before release.
+  if (width >= -10 && width <= -8) {
+    NSEventType type = width == -8 ? NSEventTypeLeftMouseDown :
+                       width == -9 ? NSEventTypeLeftMouseDragged : NSEventTypeLeftMouseUp;
+    NSEvent *e = [NSEvent mouseEventWithType:type
+        location:NSMakePoint(x, prefs.frame.size.height - y) modifierFlags:0
+        timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:prefs.windowNumber
+        context:nil eventNumber:-7-width clickCount:1 pressure:width == -10 ? 0 : 1];
+    [NSApp postEvent:e atStart:NO];
+    return;
+  }
   if(width==-5){
     [hud setFrameTopLeftPoint:NSMakePoint(x,top()-y)];
     reportPosition(); return;

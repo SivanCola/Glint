@@ -22,6 +22,12 @@ def prefs(d, tab):
     one(d, 500)
 
 
+def drag_metric(d, start, end):
+    d.send(-8, 60, start)
+    d.send(-9, 60, end)
+    d.send(-10, 60, end)
+
+
 def save(d):
     d.send(500, 438, 539)
 
@@ -53,7 +59,7 @@ with Desktop() as d:
     d.send(500, 343, 372)
     d.send(500, 152, 76)
     d.send(500, 454, 317)
-    d.send(500, 293, 316)
+    drag_metric(d, 319, 275)
     d.send(500, 250, 73)
     d.send(500, 315, 167)
     d.send(500, 315, 216)
@@ -66,7 +72,8 @@ with Desktop() as d:
     d.send(500, 317, 267)
     d.send(500, 152, 76)
     d.send(500, 454, 317)
-    d.send(500, 293, 316)
+    drag_metric(d, 319, 275)
+    drag_metric(d, 363, 187)  # Hidden temperature cannot join the visible rows.
     d.send(500, 247, 73)
     d.send(500, 427, 165)
     save(d)
