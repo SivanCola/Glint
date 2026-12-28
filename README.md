@@ -108,6 +108,8 @@ The local build uses the same ad-hoc signing method. Use `./tools/build-local --
 <details>
 <summary>Development and tests</summary>
 
+[Glint CI](https://github.com/SivanCola/Glint/actions/workflows/ci.yml) checks formatting, runs Clippy and tests, and builds the workspace on Apple silicon for every pull request and push to `main`. Published releases and manual runs also produce a verified app ZIP and SHA-256 checksum. Download the `Glint-macOS-arm64` artifact from the run within 14 days.
+
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings

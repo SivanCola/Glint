@@ -14,6 +14,14 @@
 
 开发调试可用 `cargo run --release --locked --bin glint`。登录项使用应用包。本机构建使用临时标识 `local.glint.preview`，未公证。旧版用户的配置兼容与登录项说明见[使用说明](../docs/quickstart.md)。
 
+## 持续集成
+
+[Glint CI](../.github/workflows/ci.yml) 在每个 PR 和推送到 `main` 时运行。单个 Apple 芯片 macOS 任务按顺序检查格式、运行 Clippy、测试并编译整个工作区。以仓库的 `rust-toolchain.toml` 和 `Cargo.lock` 为准。同一 PR 有新提交时会取消旧任务。
+
+发布 GitHub Release（含预发布版）或在 Actions → Glint CI → Run workflow 手动运行时，检查通过后还会执行 `./tools/build-local --zip`。在运行页面下载 `Glint-macOS-arm64`，解压后可取得应用 ZIP 和 SHA-256 文件，保留 14 天。工作流仅有读取仓库内容的权限，发布页附件仍由维护者管理。
+
+拖拽动画的逐帧测试随单元测试执行。真实窗口交互、传感器读数、性能和功耗仍需按[本机复测说明](../tools/m3/README.md)验证。
+
 ## 工程目录
 
 | 路径 | 内容 |
