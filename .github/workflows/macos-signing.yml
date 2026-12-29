@@ -1,0 +1,93 @@
+name: macOS signed package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glint-signed-package
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.repository == 'SivanCola/Glint' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Load the pinned Rust toolchain
+        run: rustup show active-toolchain
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-bin: false
+
+      - name: Import signing keychain, sign and notarize
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_API_KEY_PATH: ${{ runner.temp }}/notary.p8
+          APPLE_NOTARIZATION_LOG_DIR: ${{ runner.temp }}/apple-notarization
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${APPLE_CERT_P12:?APPLE_CERT_P12 is required}"
+          : "${APPLE_CERT_PASSWORD:?APPLE_CERT_PASSWORD is required}"
+          : "${APPLE_API_KEY_P8:?APPLE_API_KEY_P8 is required}"
+          : "${APPLE_API_KEY_ID:?APPLE_API_KEY_ID is required}"
+          : "${APPLE_API_ISSUER_ID:?APPLE_API_ISSUER_ID is required}"
+          umask 077
+          KEYCHAIN="$RUNNER_TEMP/glint-signing.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          trap 'security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || true; rm -f "$RUNNER_TEMP/cert.p12" "$APPLE_API_KEY_PATH"' EXIT
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          printf '%s' "$APPLE_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" >/dev/null
+          existing_keychains=()
+          while IFS= read -r keychain; do
+            [ -n "$keychain" ] && existing_keychains+=("$keychain")
+          done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//; s/"[[:space:]]*$//')
+          security list-keychains -d user -s "$KEYCHAIN" "${existing_keychains[@]}"
+          printf '%s' "$APPLE_API_KEY_P8" | base64 --decode > "$APPLE_API_KEY_PATH"
+          identity="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk -F'"' '/Developer ID Application/{print $2; exit}')"
+          test -n "$identity"
+          printf 'Developer ID identity imported\n'
+          GLINT_SIGN_IDENTITY="$identity" ./tools/build-local --zip --notarize
+          codesign --verify --deep --strict --verbose=4 dist/Glint.app
+          xcrun stapler validate dist/Glint.app
+          spctl --assess --verbose=4 --type exec dist/Glint.app
+          codesign -dvvv dist/Glint.app 2>&1 | grep -E '^(Authority|TeamIdentifier)='
+
+      - name: Upload signed package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Glint-macOS-arm64-signed
+          path: |
+            dist/Glint-*.zip
+            dist/Glint-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload notarization diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Glint-notarization-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/apple-notarization/*.json
+          if-no-files-found: ignore
+          retention-days: 7
