@@ -1,8 +1,10 @@
+#include <mach/mach.h>
 // Linked ONLY into the diagnostic executable. Synthetic events never leave
 // the app's NSApplication queue. The system pointer and other apps are untouched.
 #import <AppKit/AppKit.h>
 
-extern int fakeDisplays,loginFixture;
+#include "../m4b/probe.m"
+extern int fakeDisplays,loginFixture,lightFixture,materialFixture,failureRegion,failureEffect;
 static void click(int width, int x, int y) {
   if (!notify) return;
   // Negative codes other than the native menu gesture are test-only fixtures.
@@ -31,6 +33,10 @@ static void click(int width, int x, int y) {
     [hud setFrameTopLeftPoint:NSMakePoint(x,top()-y)];
     reportPosition(); return;
   }
+  if(width==-12){ materialFixture=x; notify(SystemAppearance,0,0); return; }
+  if(width==-13){ failureRegion=x;failureEffect=y;notify(SystemAppearance,0,0);return; }
+  if(width==-11){ reportWindows(); return; }
+  if(width==-7){ lightFixture=x; notify(SystemAppearance,0,0); return; }
   if(width==-6){
     fprintf(stderr,"POLICY level=%ld all=%d full=%d pass=%d login=%d\n",(long)hud.level,
       !!(hud.collectionBehavior & NSWindowCollectionBehaviorCanJoinAllSpaces),
@@ -80,4 +86,16 @@ __attribute__((constructor)) static void beginTest(void) {
       usleep(120000);
     }
   });
+}
+
+// Read this process's right names only. Release both kernel-allocated arrays.
+int mon_test_ports(void) {
+  mach_port_name_array_t names;
+  mach_port_type_array_t types;
+  mach_msg_type_number_t n = 0, m = 0;
+  mach_port_t task = mach_task_self();
+  if (mach_port_names(task, &names, &n, &types, &m) != KERN_SUCCESS) return -1;
+  vm_deallocate(task, (vm_address_t)names, n * sizeof(*names));
+  vm_deallocate(task, (vm_address_t)types, m * sizeof(*types));
+  return (int)n;
 }

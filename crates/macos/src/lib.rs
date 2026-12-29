@@ -14,3 +14,5 @@ pub mod pressure;
 pub mod sensors;
 
 pub mod displays;
+
+pub mod appearance;

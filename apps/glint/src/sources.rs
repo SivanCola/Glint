@@ -136,8 +136,15 @@ impl Sources {
             watch: None,
             active: 0,
             resident: 0,
+            #[cfg(not(feature = "validation"))]
             read: sensors::read,
+            #[cfg(feature = "validation")]
+            read: crate::validation::read,
         }
+    }
+    #[cfg(feature = "validation")]
+    pub fn active(&self) -> u8 {
+        self.active
     }
     pub fn pressure(&self) -> Option<u32> {
         self.watch.as_ref().and_then(pressure::Watch::level)

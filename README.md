@@ -6,26 +6,26 @@
 
 <p align="center">See CPU load, memory usage and network speeds in a floating window on your Mac.</p>
 
-<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#glint-in-action">Watch the demo</a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6">Release notes</a></p>
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#glint-in-action">Watch the demo</a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9">Release notes</a></p>
 
 <p align="center"><img src="docs/media/desktop.jpg" width="100%" alt="Glint on the macOS desktop with four live readings and the 60-second chart open"></p>
 
-**M3 preview, build 6** · Apple silicon (arm64) · macOS 14 or later, tested on an M4 Max with macOS 27.2.1. The app interface is currently in Simplified Chinese. The language links switch the documentation.
+**M4C preview, build 9** · Apple silicon (arm64) · macOS 14 or later, tested on an M4 Max with macOS 27.3.1. The app interface is currently in Simplified Chinese. The language links switch the documentation. This pre-release includes the new palettes, classic and glass materials, and validation tools. Automated local checks and accuracy comparisons pass. Full display-awake performance and 24-hour soak acceptance remain in progress, so this build is not a final release.
 
 ## Install
 
 > [!IMPORTANT]
 > This preview has an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. macOS may block the first launch because it cannot verify the developer or check this build for malware. Read [First launch](#first-launch) before opening it.
 
-1. Download the [Glint ZIP](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip) and the matching [SHA-256 file](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip.sha256) from the [same release](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6). Keep both in Downloads with their original names. GitHub’s **Source code** archives contain the project files only.
+1. Download the [Glint ZIP](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip) and the matching [SHA-256 file](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip.sha256) from the [same release](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9). Keep both in Downloads with their original names. GitHub’s **Source code** archives contain the project files only.
 2. In Terminal, check the ZIP before extracting it.
 
    ```sh
    cd ~/Downloads
-   shasum -a 256 -c Glint-M3-arm64.zip.sha256
+   shasum -a 256 -c Glint-M4C-arm64.zip.sha256
    ```
 
-   Expect `Glint-M3-arm64.zip: OK`. If the check fails, stop and download both files again. A matching checksum confirms that the ZIP matches the published file. It cannot establish who signed it or guarantee its safety.
+   Expect `Glint-M4C-arm64.zip: OK`. If the check fails, stop and download both files again. A matching checksum confirms that the ZIP matches the published file. It cannot establish who signed it or guarantee its safety.
 3. Quit any older copy of Glint. Double-click the ZIP in Finder, move `Glint.app` to **Applications**, then double-click it there.
 
 ## First launch

@@ -1,5 +1,7 @@
 mod config;
 mod sources;
+#[cfg(feature = "validation")]
+mod validation;
 use glint_macos::{
     counters, displays,
     events::{self, Event},
@@ -28,12 +30,12 @@ fn main() -> std::io::Result<()> {
         return Ok(());
     };
     let (preferences, notice) = config::load(&dir);
-    // Repair the primary from a valid backup even if the restored coordinates
-    // already match the screen and never trigger a position change.
-    if !notice.is_empty() && preferences.position.is_some() {
-        config::save(&dir, &preferences)?;
-    }
+    // Recover or migrate in one write, after resolving the initial placement.
+    let rewrite =
+        (preferences.position.is_some() && !notice.is_empty()) || config::needs_migration(&dir);
     v2::run(tx.clone(), preferences, move |mut ui| {
+        #[cfg(feature = "validation")]
+        let mut check = validation::Run::default();
         let mut sources = sources::Sources::new(tx);
         let mut config = preferences;
         let mut sampler = Sampler::default();
@@ -47,10 +49,11 @@ fn main() -> std::io::Result<()> {
             .or_else(|| std::env::var_os("RUNE_MONITOR_TRACE"))
             .and_then(|p| std::fs::File::create_new(p).ok());
         resolve(&mut config, &ui.screens);
-        if config != preferences
+        if (rewrite || config != preferences)
             && let Err(e) = config::save(&dir, &config)
         {
             eprintln!("configuration: {e}");
+            hint = "未写入设置 · 请检查目录权限".into();
         }
         if events::bind(config.keys) != 0 {
             hint = "快捷键冲突 · 请右键设置".into();
@@ -59,10 +62,14 @@ fn main() -> std::io::Result<()> {
         let mut suspended = 0u8;
         ui.apply(&config);
         ui.show(true);
+        #[cfg(feature = "validation")]
+        println!("READY {}", counters::now().as_nanos());
 
         let mut paint_at: Option<Instant> = None;
         loop {
             let active = visible && !asleep;
+            #[cfg(feature = "validation")]
+            let active = active && !check.frozen;
             let event = if active {
                 match rx.recv_timeout(
                     sources.delay(
@@ -93,11 +100,31 @@ fn main() -> std::io::Result<()> {
                 use Event::*;
                 let previous = draft.unwrap_or(config);
                 let mut apply = false;
-                let mut save = false;
+                let mut saved = false;
                 let mut message = None;
                 match e {
                     Quit => break,
-                    Measured(m, id, p) => sources.received(&mut history, m, id, p),
+                    Diagnostic(code) => {
+                        #[cfg(feature = "validation")]
+                        {
+                            if code == 0 {
+                                check.suspended = suspended;
+                                check.report(&history, ui.draws(), sources.active(), visible);
+                                continue;
+                            }
+                            check.command(code);
+                        }
+                        #[cfg(not(feature = "validation"))]
+                        {
+                            let _ = code;
+                            continue;
+                        }
+                    }
+                    Measured(m, id, p) => {
+                        #[cfg(feature = "validation")]
+                        check.measured(m, p);
+                        sources.received(&mut history, m, id, p);
+                    }
                     DetailDown(x, y) => ui.detail_down(x, y),
                     Detail(x, y) => ui.detail_click(x, y),
                     Click(x, y) if visible && !config.pass => {
@@ -141,6 +168,7 @@ fn main() -> std::io::Result<()> {
                                 visible = true;
                                 config.pass = false;
                                 if matches!(e, Reopen) {
+                                    ui.theme_changed();
                                     let status = events::login(None);
                                     config.login = matches!(status, 1 | 2);
                                     draft = Some(config);
@@ -186,7 +214,7 @@ fn main() -> std::io::Result<()> {
                         apply = true;
                     }
                     Screen(id) if draft.is_some() => {
-                        let p = config::profile(&dir, id, config);
+                        let p = config::profile(&dir, id, previous);
                         draft = Some(p);
                         ui.set_draft(p);
                         apply = true;
@@ -216,10 +244,19 @@ fn main() -> std::io::Result<()> {
                         if p.position.is_none() {
                             resolve(&mut p, &ui.screens);
                         }
+                        if let Err(err) = config::save(&dir, &p) {
+                            eprintln!("save preferences: {err}");
+                            events::bind(config.keys);
+                            if p.login != config.login {
+                                events::login(Some(config.login));
+                            }
+                            ui.note("保存失败。请检查目录权限，重试或取消。");
+                            continue;
+                        }
                         config = p;
                         draft = None;
                         ui.cancel_settings();
-                        save = true;
+                        saved = true;
                         apply = true;
                         if config.pass {
                             message = Some("已穿透 · 重新打开应用可恢复");
@@ -258,6 +295,7 @@ fn main() -> std::io::Result<()> {
                     Space => {
                         ui.close_detail();
                     }
+                    MaterialFailure(region, effect) => ui.material_failure(region, effect),
                     SystemAppearance => ui.theme_changed(),
                 }
                 let current = draft.unwrap_or(config);
@@ -291,7 +329,8 @@ fn main() -> std::io::Result<()> {
                     };
                     ui.apply(&preview);
                 }
-                if (save || config != before)
+                if !saved
+                    && config != before
                     && let Err(e) = config::save(&dir, &config)
                 {
                     eprintln!("save preferences: {e}");
@@ -309,6 +348,15 @@ fn main() -> std::io::Result<()> {
             }
             let current = draft.unwrap_or(config);
             sources.resident = current.shown;
+            #[cfg(feature = "validation")]
+            if check.all {
+                sources.resident = u8::MAX;
+            }
+            #[cfg(feature = "validation")]
+            if check.frozen {
+                sources.sync(&mut history, 0, false, false, Duration::ZERO);
+                continue;
+            }
             let mask = if visible && !asleep {
                 current.metrics
             } else {
@@ -327,6 +375,12 @@ fn main() -> std::io::Result<()> {
             }
             if Instant::now() >= next {
                 let raw = counters::selected(mask, sources.pressure(), current.interface);
+                #[cfg(feature = "validation")]
+                let raw = if check.offline {
+                    glint_metrics::Raw { net: None, ..raw }
+                } else {
+                    raw
+                };
                 let t = counters::now();
                 let sample = sampler.timed_sample(t, raw, current.interval);
                 history.2 = Duration::from_secs(current.interval.into());
@@ -344,6 +398,8 @@ fn main() -> std::io::Result<()> {
                         ui.draws()
                     );
                 }
+                #[cfg(feature = "validation")]
+                check.tick(&sample);
                 history.push(sample);
                 next += history.2;
                 if next <= Instant::now() {

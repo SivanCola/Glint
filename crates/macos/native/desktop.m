@@ -6,6 +6,7 @@ typedef struct { uint32_t id; double scale, x, y, w, h; } Screen;
 #ifdef MONITOR_DESKTOP_TEST
 int fakeDisplays;
 int loginFixture;
+int lightFixture = -1;
 #endif
 size_t mon_screens(Screen *dst, size_t max) {
   __block size_t count = 0;
@@ -42,6 +43,9 @@ size_t mon_screens(Screen *dst, size_t max) {
 bool mon_light(void) {
   __block BOOL light = NO;
   dispatch_sync(dispatch_get_main_queue(), ^{
+#ifdef MONITOR_DESKTOP_TEST
+    if (lightFixture >= 0) {light=lightFixture != 0;return;}
+#endif
     NSString *name = [NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:
                       @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]];
     light = [name isEqualToString:NSAppearanceNameAqua];

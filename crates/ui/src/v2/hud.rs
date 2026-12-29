@@ -43,11 +43,13 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
     let z = layout::zoom(p);
     let mini = p.mini;
     let dual = p.layout == 0;
-    let mut root = surface(
-        (w, h),
-        if mini { 10. } else { 13. },
-        p.opacity as f32 / 100.,
-    );
+    let radius = if mini { 10. } else { 13. };
+    let mut root = match colors().effect {
+        Effect::Minimal => el().size(w, h),
+        Effect::Opaque => surface((w, h), radius, 1.),
+        Effect::Classic => surface((w, h), radius, p.opacity as f32 / 100.),
+        effect => native_surface((w, h), radius, effect),
+    };
     if !s.hint.is_empty() && w >= 175. && h >= 28. {
         return root.child(center(
             0.,
@@ -56,17 +58,17 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
             h,
             &s.hint,
             if w < 225. { 9.5 } else { 11.5 },
-            mint(),
+            accent(),
         ));
     }
     let (status, color) = pressure(v);
     let watch = Pressure.enabled(p.metrics);
     for (i, layout::Cell { m, x, y, w, h }) in layout::cells(p).into_iter().enumerate() {
-        if i > 0 {
+        if i > 0 && !colors().minimal {
             root = root.child(if y > 0. {
-                rect(x + 9., y, w - 18., 1., white().alpha(0.14))
+                rect(x + 9., y, w - 18., 1., divider())
             } else {
-                rect(x - 1., y + h * 0.21, 1., h * 0.58, white().alpha(0.14))
+                rect(x - 1., y + h * 0.21, 1., h * 0.58, divider())
             });
         }
         let n = value(s, v, m);
@@ -89,7 +91,10 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
         let label = if mini { 9.5 } else { 11. };
         let tone = if alert { color } else { muted() };
         if m == Network && Network.enabled(p.metrics) {
-            for (j, (arrow, tint)) in [("↓", mint()), ("↑", lilac())].into_iter().enumerate() {
+            for (j, (arrow, tint)) in [("↓", accent()), ("↑", secondary())]
+                .into_iter()
+                .enumerate()
+            {
                 let (val, unit) = rate(v.net.map(|r| r[j]));
                 let (xx, yy, ww, hh) = if p.layout == 1 {
                     (j as f32 * w / 2., 0., w / 2., h)
@@ -112,7 +117,7 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
                         yy + (hh - z * if mini { 14. } else { 17. }) / 2.,
                         val,
                         if mini { 11.5 * z } else { 14. * z },
-                        white(),
+                        ink(),
                     ))
                     .child(right(
                         xx + ww * 0.57,
@@ -132,7 +137,7 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
             };
             cell = cell
                 .child(center(0., h * 0.08, w, h * 0.30, name, label * z, tone))
-                .child(center(0., h * 0.37, w, h * 0.52, n, large * z, white()));
+                .child(center(0., h * 0.37, w, h * 0.52, n, large * z, ink()));
             if m == Memory && watch && !alert {
                 cell = cell.child(
                     rect(
@@ -170,7 +175,7 @@ pub(super) fn hud(s: &Model, v: &Sample) -> El {
                     w * 0.64 - 9. * z,
                     n,
                     size * z,
-                    white(),
+                    ink(),
                 ));
         }
         root = root.child(cell);

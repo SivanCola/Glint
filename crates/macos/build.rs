@@ -2,7 +2,13 @@ use std::{env, path::PathBuf, process::Command};
 fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let mut objects = vec![];
-    for name in ["counters.c", "events.m", "sources.m", "desktop.m"] {
+    for name in [
+        "counters.c",
+        "events.m",
+        "sources.m",
+        "desktop.m",
+        "material.m",
+    ] {
         let file = format!("native/{name}");
         println!("cargo:rerun-if-changed={file}");
         let obj = out.join(format!("{name}.o"));
@@ -23,6 +29,7 @@ fn main() {
         if env::var_os("CARGO_FEATURE_DESKTOP_TEST").is_some() {
             cc.arg("-DMONITOR_DESKTOP_TEST");
             println!("cargo:rerun-if-changed=../../tools/m3/input.m");
+            println!("cargo:rerun-if-changed=../../tools/m4b/probe.m");
         }
         if name.ends_with(".m") {
             cc.args(["-fobjc-arc", "-fblocks"]);

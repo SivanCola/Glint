@@ -1,5 +1,9 @@
 //! All three surfaces share a single sampler. No continuous animation or cursor polling.
+mod colors;
+mod effects;
+use effects::{Effect, Effects};
 mod views;
+pub use glint_macos::appearance::{GlassStyle, Material, Palette};
 pub use glint_macos::events::Preferences;
 use glint_macos::events::{self, Event};
 use glint_metrics::{History, Metric, Metric::*};
@@ -25,6 +29,7 @@ struct Model {
     metric: Metric,
     draft: views::preferences::Draft,
     light: bool,
+    effects: Effects,
     hint: String,
 }
 struct Surface {
@@ -43,6 +48,7 @@ pub struct Desktop {
     last: Option<String>,
     pub screens: Vec<Screen>,
     light: bool,
+    effects: Effects,
     effective: Preferences,
     copies: Vec<WindowHandle>,
     copy_target: Option<u32>,
@@ -56,7 +62,24 @@ impl Desktop {
     pub fn draws(&self) -> u64 {
         self.frames.load(Ordering::Relaxed)
     }
+    fn sync_effects(&mut self) {
+        self.last = None;
+        let effects = self.effects.clone();
+        self.settings.app.update(move |s, tx| {
+            tx.instant();
+            s.effects = effects;
+        });
+    }
+    pub fn material_failure(&mut self, region: u32, effect: u8) {
+        if self.effects.resolve(region, &self.effective) as u8 == effect
+            && self.effects.fail(region, effect)
+        {
+            self.sync_effects();
+        }
+    }
     pub fn theme_changed(&mut self) {
+        self.effects = Effects::current();
+        self.sync_effects();
         self.light = events::light();
         let light = self.light;
         self.settings.app.update(move |s, tx| {
@@ -65,6 +88,8 @@ impl Desktop {
         });
     }
     pub fn resized(&mut self) {
+        self.effects = Effects::current();
+        self.sync_effects();
         self.copy_target = None;
         self.screens = displays::screens();
         let screens = self.screens.clone();
@@ -89,6 +114,10 @@ impl Desktop {
         }
         let old = self.effective;
         self.effective = displayed;
+        if old.material != displayed.material || old.glass != displayed.glass {
+            self.effects = Effects::current();
+            self.sync_effects();
+        }
         // Preserve the shared surfaces when only data, position, opacity or
         // colors change. Rebuild only for a different target, size or policy.
         if self.copy_target == Some(screen.id)
@@ -99,6 +128,9 @@ impl Desktop {
             && layout::size(&old) == size
         {
             return;
+        }
+        if self.effects.forget_copies() {
+            self.sync_effects();
         }
         self.copy_target = Some(screen.id);
         for copy in self.copies.drain(..) {
@@ -125,6 +157,7 @@ impl Desktop {
                 .transparent(true)
                 .always_on_top(true)
                 .macos(|m| m.nonactivating_panel(true).shadow(false).level(3));
+            let region = self.serial as u32 + 2;
             let spec = rune::SharedWindowSpec::new(
                 format!("copy-{}", self.serial),
                 "灵犀 · Glint 副本",
@@ -134,6 +167,7 @@ impl Desktop {
             .options(opts)
             .on_created(move |w| {
                 if let Some(id) = w.window_number() {
+                    events::register_surface(id, region);
                     events::mirror(id, at, &displayed);
                 }
             });
@@ -227,10 +261,12 @@ impl Desktop {
         let light = self.light;
         let screens = self.screens.clone();
         let interfaces = glint_macos::counters::interfaces();
+        let effects = self.effects.clone();
         self.settings.app.update(move |s, tx| {
             tx.instant();
             s.prefs = p;
             s.light = light;
+            s.effects = effects;
             s.draft = views::preferences::Draft {
                 screens,
                 interfaces,
@@ -263,8 +299,10 @@ impl Desktop {
             self.last = Some(key);
             let message = hint.to_owned();
             let snapshot = h.clone();
+            let effects = self.effects.clone();
             self.hud.app.update(move |s, tx| {
                 tx.instant();
+                s.effects = effects;
                 s.history = snapshot;
                 s.light = light;
                 s.prefs = prefs;
@@ -273,8 +311,10 @@ impl Desktop {
         }
         if let Some(index) = self.selection {
             let history = h.clone();
+            let effects = self.effects.clone();
             self.detail.app.update(move |s, tx| {
                 tx.instant();
+                s.effects = effects;
                 s.history = history;
                 s.light = light;
                 s.prefs = prefs;
@@ -312,6 +352,7 @@ pub fn run(
                 metric: Cpu,
                 draft: Default::default(),
                 light: false,
+                effects: Effects::default(),
                 hint: String::new(),
             };
             let mut spec = AppSpec::without_init(title, size, views::view);
@@ -389,6 +430,7 @@ pub fn run(
                     last: None,
                     screens: displays::screens(),
                     light: events::light(),
+                    effects: Effects::current(),
                     effective: prefs,
                     copies: vec![],
                     copy_target: None,
@@ -442,13 +484,33 @@ pub fn snapshot() {
     let layout = args.next().unwrap().parse().unwrap();
     let theme = args.next().unwrap().parse().unwrap();
     let case = args.next().unwrap();
+    let palette = std::env::var("GLINT_SNAP_PALETTE")
+        .map(|id| Palette::from_id(&id).expect("palette"))
+        .unwrap_or_default();
+    let material = std::env::var("GLINT_SNAP_MATERIAL")
+        .map(|id| Material::from_id(&id).expect("material"))
+        .unwrap_or_default();
     let prefs = Preferences {
         layout,
         theme,
-        mini: case == "mini",
-        font: if case == "large" { 2 } else { 1 },
+        palette,
+        material,
+        mini: case.starts_with("mini"),
+        font: if case.ends_with("large") {
+            2
+        } else if case.ends_with("small") {
+            0
+        } else {
+            1
+        },
         opacity: if case == "missing" { 42 } else { 94 },
-        shown: if case == "large" { 0xe4 } else { 7 },
+        shown: if case == "fanless" {
+            0x43
+        } else if case.ends_with("large") {
+            0xe4
+        } else {
+            7
+        },
         ..Default::default()
     };
     let size = layout::size(&prefs);
@@ -457,7 +519,7 @@ pub fn snapshot() {
         history.push(Sample {
             cpu: Some(100.),
             memory: Memory::from_pages(100, 1, [50, 48, 2]),
-            pressure: Some(2),
+            pressure: Some(if case == "mini-small" { 4 } else { 2 }),
             net: Some([999_000_000., 99_700_000.]),
             ..Default::default()
         });
@@ -465,7 +527,11 @@ pub fn snapshot() {
             count: 1,
             rpm: [None; 10],
         };
-        fans.rpm[0] = Some(12345.);
+        if case == "fanless" {
+            fans.count = 0;
+        } else {
+            fans.rpm[0] = Some(12345.);
+        }
         for (m, r) in [
             (Fan, Reading::Fan(fans)),
             (
@@ -499,6 +565,7 @@ pub fn snapshot() {
             metric: Cpu,
             draft: Default::default(),
             light: false,
+            effects: Effects::default(),
             hint: String::new(),
         };
         let mut spec = AppSpec::without_init("hud", size, views::view);

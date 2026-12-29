@@ -51,6 +51,10 @@ pub fn read(mask: u8, pressure: Option<u32>) -> Raw {
         )
     };
     let [total, size, a, w, c] = pages;
+    #[cfg(feature = "desktop-test")]
+    if std::env::var_os("GLINT_M4C_RAW").is_some() {
+        println!("PAGES {} {total} {size} {a} {w} {c}", now().as_nanos());
+    }
     Raw {
         cpu: (count > 0).then(|| ticks[..count as usize].to_vec()),
         memory: if vm == 1 {

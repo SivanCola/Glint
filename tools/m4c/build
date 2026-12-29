@@ -1,0 +1,13 @@
+#!/bin/zsh
+set -euo pipefail
+cd -- "${0:A:h:h:h}"
+mkdir -p target/m4c
+cargo build --locked --release -p glint --bin glint --features validation
+cp target/release/glint target/m4c/.probe
+mv target/m4c/.probe target/m4c/probe
+# Desktop-level panels are deliberately excluded by the M2 inspector.
+sed 's/, .excludeDesktopElements//' tools/m2/list.swift >target/m4c/windows.swift
+swiftc -O target/m4c/windows.swift -o target/m4c/list
+cargo build --locked --release -p glint --bin glint
+clang -Wall -Werror -O2 -dynamiclib tools/m4c/process.c -o target/m4c/.usage.dylib
+mv target/m4c/.usage.dylib target/m4c/usage.dylib
