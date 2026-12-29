@@ -6,26 +6,26 @@
 
 <p align="center">在 macOS 桌面一角，随时查看 CPU 占用、内存用量和实时网速。</p>
 
-<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip"><strong>下载 Apple 芯片版</strong></a> &nbsp; · &nbsp; <a href="#操作演示">操作演示</a> &nbsp; · &nbsp; <a href="#安装">安装步骤</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6">版本说明</a></p>
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip"><strong>下载 Apple 芯片版</strong></a> &nbsp; · &nbsp; <a href="#操作演示">操作演示</a> &nbsp; · &nbsp; <a href="#安装">安装步骤</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9">版本说明</a></p>
 
 <p align="center"><img src="docs/media/desktop.jpg" width="100%" alt="macOS 桌面上的灵犀小窗，同时展示四项实时读数和 60 秒趋势图"></p>
 
-**M3 预发布版 · 构建 6** 适用于搭载 Apple 芯片（arm64）、运行 macOS 14 或更高版本的 Mac。已在 M4 Max、macOS 27.2.1 上测试。应用界面目前仅支持简体中文，顶部的语言切换只影响说明文档。
+**M4C 预发布版 · 构建 9** 适用于搭载 Apple 芯片（arm64）、运行 macOS 14 或更高版本的 Mac。已在 M4 Max、macOS 27.3.1 上测试。应用界面目前仅支持简体中文，顶部的语言切换只影响说明文档。此预发布版包含新的配色、经典与玻璃材质以及验证工具。本地自动化检查和准确性对照已通过，显示器常亮条件下的完整性能测试与 24 小时长稳验收仍在进行，因此当前版本不属于正式发布版。
 
 ## 安装
 
 > [!IMPORTANT]
 > 此预发布版使用本地临时签名（ad hoc），没有 Developer ID 签名，也未经过 Apple 公证。macOS 可能因无法验证开发者身份或无法检查恶意软件而阻止首次启动。请先阅读[首次打开](#首次打开)。
 
-1. 从[同一次发布](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m3.6)下载 [Glint 压缩包](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip)和 [SHA-256 校验文件](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m3.6/Glint-M3-arm64.zip.sha256)，保留原文件名，放在「下载」文件夹。GitHub 自动生成的 **Source code** 压缩包只包含源码。
+1. 从[同一次发布](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9)下载 [Glint 压缩包](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip)和 [SHA-256 校验文件](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip.sha256)，保留原文件名，放在「下载」文件夹。GitHub 自动生成的 **Source code** 压缩包只包含源码。
 2. 解压前，在「终端」运行以下命令。
 
    ```sh
    cd ~/Downloads
-   shasum -a 256 -c Glint-M3-arm64.zip.sha256
+   shasum -a 256 -c Glint-M4C-arm64.zip.sha256
    ```
 
-   看到 `Glint-M3-arm64.zip: OK` 表示文件与发布的校验值一致。校验失败请停止安装，重新下载这两个文件。校验值无法证明开发者身份，也不能保证软件安全。
+   看到 `Glint-M4C-arm64.zip: OK` 表示文件与发布的校验值一致。校验失败请停止安装，重新下载这两个文件。校验值无法证明开发者身份，也不能保证软件安全。
 3. 退出正在运行的旧版。在「访达」中双击 ZIP，将解压出的 `Glint.app` 拖入「应用程序」，再从那里双击打开。
 
 ## 首次打开

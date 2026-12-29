@@ -77,43 +77,39 @@ fn action(node: El, label: impl Into<String>, f: impl Fn(&mut Model) + 'static) 
 }
 fn button(x: f32, y: f32, w: f32, label: &str, on: bool, f: impl Fn(&mut Model) + 'static) -> El {
     action(
-        rect(x, y, w, 32., if on { mint() } else { white().alpha(0.065) })
+        rect(x, y, w, 32., if on { accent() } else { ink().alpha(0.065) })
             .radius(8.)
             .center()
-            .child(txt(label, 13., if on { bg() } else { white() })),
+            .child(txt(label, 13., if on { bg() } else { ink() })),
         label,
         f,
     )
 }
 fn row(root: El, y: f32, name: &str) -> El {
-    root.child(left(24., y + 6., name, 13.5, white()))
+    root.child(left(24., y + 6., name, 13.5, ink()))
 }
 fn choices(
     mut root: El,
     y: f32,
     name: &str,
     options: &[&str],
-    selected: u8,
+    chosen: u8,
     set: fn(&mut Preferences, u8),
 ) -> El {
     let step = 310. / options.len() as f32;
-    root = row(root, y, name).child(rect(165., y - 1., 311., 34., white().alpha(0.054)).radius(9.));
+    root = row(root, y, name).child(rect(165., y - 1., 311., 34., ink().alpha(0.054)).radius(9.));
     for (i, &option) in options.iter().enumerate() {
-        let on = i == selected as usize;
+        let on = i == chosen as usize;
         let cell = rect(
             167. + i as f32 * step,
             y + 1.,
             step - 3.,
             30.,
-            if on {
-                mint().alpha(0.15)
-            } else {
-                white().alpha(0.)
-            },
+            if on { selected() } else { ink().alpha(0.) },
         )
         .radius(7.)
         .center()
-        .child(txt(option, 12.5, if on { mint() } else { muted() }));
+        .child(txt(option, 12.5, if on { accent() } else { muted() }));
         root = root.child(action(cell, format!("{name} {option}"), move |s| {
             set(&mut s.prefs, i as u8)
         }));
@@ -125,14 +121,14 @@ fn toggle(x: f32, y: f32, on: bool, label: &str, f: impl Fn(&mut Model) + 'stati
         el().absolute(x, y).size(46., 32.).center().child(
             el().size(36., 21.)
                 .radius(10.5)
-                .fill(if on { mint() } else { white().alpha(0.21) })
+                .fill(if on { accent() } else { ink().alpha(0.21) })
                 .child(
                     rect(
                         if on { 17. } else { 2. },
                         2.,
                         17.,
                         17.,
-                        if on { bg() } else { white() },
+                        if on { bg() } else { ink() },
                     )
                     .radius(8.5),
                 ),
@@ -149,14 +145,59 @@ fn switch(
     on: bool,
     f: impl Fn(&mut Model) + 'static,
 ) -> El {
-    root.child(left(24., y, title, 13.5, white()))
+    root.child(left(24., y, title, 13.5, ink()))
         .child(left(24., y + 21., help, 11.5, muted()))
         .child(toggle(432., y + 1., on, title, f))
 }
-fn appearance(root: El, p: Preferences) -> El {
-    let mut root = choices(
+fn appearance(mut root: El, p: Preferences) -> El {
+    let light = colors().light;
+    for (index, palette) in Palette::ALL.into_iter().enumerate() {
+        let name = match palette {
+            Palette::Glint => "灵犀",
+            Palette::Graphite => "石墨",
+            Palette::Ocean => "深海",
+            Palette::Sand => "暖砂",
+            Palette::Iris => "鸢尾",
+            Palette::Contrast => "高对比",
+        };
+        let selected = p.palette == palette;
+        let swatch = Colors::resolve(palette, light);
+        let tile = rect(24. + index as f32 * 76., 113., 71., 57., swatch.bg)
+            .radius(10.)
+            .border(
+                if selected { 2. } else { 1. },
+                if selected {
+                    accent()
+                } else {
+                    ink().alpha(0.18)
+                },
+            )
+            .child(rect(16., 14., 17., 6., swatch.accent).radius(3.))
+            .child(rect(36., 14., 10., 6., swatch.secondary).radius(3.))
+            .child(rect(49., 14., 6., 6., swatch.fg).radius(3.))
+            .child(center(0., 25., 71., 25., name, 12., swatch.fg));
+        let tile = if selected {
+            tile.child(rect(56., 2., 13., 13., accent()).radius(7.).child(center(
+                0.,
+                0.,
+                13.,
+                13.,
+                "✓",
+                9.,
+                bg(),
+            )))
+        } else {
+            tile
+        };
+        root = root.child(action(
+            tile,
+            format!("配色 {name}{}", if selected { "，已选" } else { "" }),
+            move |s| s.prefs.palette = palette,
+        ));
+    }
+    root = choices(
         root,
-        150.,
+        184.,
         "布局",
         &["双行", "横排", "竖排"],
         p.layout,
@@ -164,7 +205,7 @@ fn appearance(root: El, p: Preferences) -> El {
     );
     root = choices(
         root,
-        201.,
+        226.,
         "窗口大小",
         &["标准", "Mini"],
         p.mini as u8,
@@ -172,52 +213,98 @@ fn appearance(root: El, p: Preferences) -> El {
     );
     root = choices(
         root,
-        252.,
-        "主题",
+        268.,
+        "明暗模式",
         &["深色", "浅色", "跟随系统"],
         p.theme,
         |p, i| p.theme = i,
     );
     root = choices(
         root,
-        303.,
+        310.,
         "字号",
         &["小", "标准", "大"],
         p.font,
         |p, i| p.font = i,
     );
-    root = row(root, 354., "背景不透明度")
-        .child(button(323., 354., 38., "−", false, |s| {
-            s.prefs.opacity = ((s.prefs.opacity - 1) / 5 * 5).max(35)
-        }))
-        .child(center(
-            362.,
-            354.,
-            75.,
-            32.,
-            format!("{}%", p.opacity),
-            13.,
-            white(),
-        ))
-        .child(button(437., 354., 38., "+", false, |s| {
-            s.prefs.opacity = ((s.prefs.opacity / 5 + 1) * 5).min(100)
-        }));
+    let selected = match p.material {
+        Material::Classic => 0,
+        Material::Frosted => 1,
+        Material::Glass => 2,
+        Material::Minimal => 3,
+    };
     root = choices(
         root,
-        405.,
-        "放置位置",
+        352.,
+        "背景材质",
+        &["经典", "磨砂玻璃", "液态玻璃", "极简透明"],
+        selected,
+        |p, i| {
+            p.material = [
+                Material::Classic,
+                Material::Frosted,
+                Material::Glass,
+                Material::Minimal,
+            ][i as usize];
+        },
+    );
+    root = match p.material {
+        Material::Glass => choices(
+            root,
+            394.,
+            "玻璃样式",
+            &["常规", "通透"],
+            (p.glass == GlassStyle::Clear) as u8,
+            |p, i| {
+                p.glass = if i == 1 {
+                    GlassStyle::Clear
+                } else {
+                    GlassStyle::Regular
+                };
+            },
+        ),
+        Material::Minimal | Material::Frosted => {
+            let label = if p.material == Material::Minimal {
+                "仅显示读数"
+            } else {
+                "系统磨砂"
+            };
+            root.child(left(24., 400., "背景不透明度", 13.5, muted()))
+                .child(right(
+                    155.,
+                    401.,
+                    320.,
+                    format!("{label} · 经典背景保留 {}%", p.opacity),
+                    12.,
+                    muted(),
+                ))
+        }
+        Material::Classic => row(root, 394., "背景不透明度")
+            .child(button(323., 394., 38., "−", false, |s| {
+                s.prefs.opacity = ((s.prefs.opacity - 1) / 5 * 5).max(35)
+            }))
+            .child(center(
+                362.,
+                394.,
+                75.,
+                32.,
+                format!("{}%", p.opacity),
+                13.,
+                ink(),
+            ))
+            .child(button(437., 394., 38., "+", false, |s| {
+                s.prefs.opacity = ((s.prefs.opacity / 5 + 1) * 5).min(100)
+            })),
+    };
+    root = choices(
+        root,
+        436.,
+        "本屏位置",
         &["自由", "左上", "右上", "左下", "右下"],
         p.corner,
         |p, i| p.corner = i,
     );
-    let (w, h) = layout::size(&p);
-    root.child(left(
-        24.,
-        458.,
-        format!("当前小窗   {w:.0} × {h:.0} pt"),
-        12.,
-        muted(),
-    ))
+    root
 }
 fn sampling(mut root: El, s: &Model) -> El {
     let p = s.prefs;
@@ -268,7 +355,7 @@ fn sampling(mut root: El, s: &Model) -> El {
         let y = 266. + (i / 2) as f32 * 48.;
         let x = 24. + (i % 2) as f32 * 233.;
         root = root
-            .child(left(x, y + 6., m.name(), 13., white()))
+            .child(left(x, y + 6., m.name(), 13., ink()))
             .child(toggle(
                 x + 173.,
                 y,
@@ -421,12 +508,12 @@ fn behavior(mut root: El, s: &Model) -> El {
     root
 }
 pub(super) fn settings(s: &Model) -> El {
-    let mut root = surface(PREFS, 18., 1.)
-        .child(left(23., 18., "灵犀 · Glint 设置", 18., white()))
+    let mut root = panel_surface(PREFS, 53., 104.)
+        .child(left(23., 18., "灵犀 · Glint 设置", 18., ink()))
         .child(button(443., 14., 33., "×", false, |s| {
             let _ = s.tx.send(Event::Cancel);
         }))
-        .child(rect(21., 60., 458., 37., white().alpha(0.05)).radius(10.));
+        .child(rect(21., 60., 458., 37., ink().alpha(0.05)).radius(10.));
     for (i, name) in ["外观", "常驻指标", "采集", "桌面", "交互"]
         .into_iter()
         .enumerate()
@@ -437,17 +524,19 @@ pub(super) fn settings(s: &Model) -> El {
         }));
     }
     let help = [
-        "直接在桌面预览，取消后还原。",
+        "",
         if s.prefs.shown.count_ones() == 1 {
             "再启用一项即可拖动排序。"
         } else {
             "拖动已启用的指标排序，或选中后用上下方向键调整。"
         },
         "基础间隔控制 CPU、内存和网络。关闭采集会清空该项历史。",
-        "可拖动小窗跨屏，按显示器记住位置与外观。",
+        "所有屏幕共用外观，各自记住小窗位置。",
         "点击录入全局快捷键，Esc 取消录入。",
     ][s.draft.tab];
-    root = root.child(left(24., 110., help, 12., muted()));
+    if s.draft.tab != 0 {
+        root = root.child(left(24., 110., help, 12., muted()));
+    }
     root = match s.draft.tab {
         0 => appearance(root, s.prefs),
         1 => items::list(root, s),
@@ -455,10 +544,22 @@ pub(super) fn settings(s: &Model) -> El {
         3 => desktop(root, s),
         _ => behavior(root, s),
     };
-    if !s.draft.note.is_empty() {
-        root = root.child(left(24., 484., &s.draft.note, 11.5, amber()));
+    if s.draft.note.is_empty() && s.draft.tab == 0 {
+        let (w, h) = layout::size(&s.prefs);
+        root = root.child(left(
+            24.,
+            478.,
+            s.effects.notice(&s.prefs).unwrap_or_else(|| {
+                format!("{w:.0} × {h:.0} pt    ·    外观同步到所有屏幕，位置单独保存")
+            }),
+            11.5,
+            muted(),
+        ));
     }
-    root.child(rect(24., 506., 452., 1., white().alpha(0.13)))
+    if !s.draft.note.is_empty() {
+        root = root.child(left(24., 484., &s.draft.note, 11.5, warning()));
+    }
+    root.child(rect(24., 506., 452., 1., ink().alpha(0.13)))
         .child(button(24., 522., 86., "恢复默认", false, |s| {
             s.prefs = Preferences {
                 display: s.prefs.display,

@@ -51,7 +51,7 @@ fn fact(s: &Model, v: &Sample, m: Metric) -> (String, Color) {
         Some(r @ Reading::Disk { .. }) => format!("已用 {}", pct(r.number())),
         _ => return (missing(s, m).into(), muted()),
     };
-    (text, white())
+    (text, ink())
 }
 fn legend(s: &Model, v: &Sample) -> (String, String, String) {
     let m = s.metric;
@@ -149,10 +149,10 @@ fn line(root: El, (a, b): (f32, f32), (x, y): (f32, f32), color: Color) -> El {
 fn chart(mut root: El, h: &History, m: Metric) -> El {
     let now = h.now();
     let primary = h.plot(m, 0);
-    let secondary = if m == Network { h.plot(m, 1) } else { vec![] };
+    let uploads = if m == Network { h.plot(m, 1) } else { vec![] };
     let peak = primary
         .iter()
-        .chain(&secondary)
+        .chain(&uploads)
         .filter_map(|p| p.1)
         .fold(1., f64::max);
     let (top, label) = match m {
@@ -176,10 +176,10 @@ fn chart(mut root: El, h: &History, m: Metric) -> El {
             154. + j as f32 * 22.,
             330.,
             1.,
-            white().alpha(0.105),
+            ink().alpha(0.105),
         ));
     }
-    for (points, color) in [(primary, mint()), (secondary, lilac())] {
+    for (points, color) in [(primary, accent()), (uploads, secondary())] {
         let mut last = None;
         for (time, v) in points {
             let Some(value) = v else {
@@ -218,8 +218,8 @@ fn chart(mut root: El, h: &History, m: Metric) -> El {
 }
 pub(super) fn detail(s: &Model, v: &Sample) -> El {
     let m = s.metric;
-    let mut root = surface(DETAIL, 18., 0.985)
-        .child(left(19., 15., "系统概览", 16., white()))
+    let mut root = panel_surface(DETAIL, 0., 92.)
+        .child(left(19., 15., "系统概览", 16., ink()))
         .child(center(
             244.,
             9.,
@@ -227,15 +227,15 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
             32.,
             if s.prefs.fixed { "已固定" } else { "固定" },
             11.,
-            if s.prefs.fixed { mint() } else { muted() },
+            if s.prefs.fixed { accent() } else { muted() },
         ))
         .child(center(284., 9., 32., 32., "•••", 12., muted()))
         .child(center(316., 9., 36., 32., "×", 20., muted()))
-        .child(rect(17., 52., 336., 36., white().alpha(0.024)).radius(10.));
+        .child(rect(17., 52., 336., 36., ink().alpha(0.024)).radius(10.));
     for (i, k) in TABS.into_iter().enumerate() {
         let x = 20. + i as f32 * 83.;
         if k == m {
-            root = root.child(rect(x, 55., 81., 30., white().alpha(0.07)).radius(8.));
+            root = root.child(rect(x, 55., 81., 30., ink().alpha(0.07)).radius(8.));
         }
         root = root.child(center(
             x,
@@ -244,14 +244,14 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
             30.,
             k.name(),
             13.,
-            if k == m { white() } else { muted() },
+            if k == m { ink() } else { muted() },
         ));
     }
     let (main, extra, caption) = legend(s, v);
     let c = match m {
-        Network => mint(),
+        Network => accent(),
         Pressure if m.enabled(s.prefs.metrics) => pressure(v).1,
-        _ => white(),
+        _ => ink(),
     };
     root = root
         .child(left(
@@ -267,7 +267,7 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
             201.,
             extra,
             if m == Network { 13. } else { 11.5 },
-            if m == Network { lilac() } else { muted() },
+            if m == Network { secondary() } else { muted() },
         ))
         .child(left(20., 136., caption, 10., muted()));
     if m.enabled(s.prefs.metrics) {
@@ -283,12 +283,12 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
             muted(),
         ));
     }
-    root = root.child(rect(19., 257., 330., 1., white().alpha(0.12)));
+    root = root.child(rect(19., 257., 330., 1., ink().alpha(0.12)));
     for (i, k) in ROWS.into_iter().enumerate() {
         let (val, tint) = fact(s, v, k);
         let y = 267. + i as f32 * 38.;
         if k == m {
-            root = root.child(rect(13., y + 2., 344., 34., mint().alpha(0.09)).radius(8.));
+            root = root.child(rect(13., y + 2., 344., 34., accent().alpha(0.09)).radius(8.));
         }
         root = root
             .child(left(
@@ -296,7 +296,7 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
                 y + 10.,
                 k.name(),
                 13.,
-                if m == k { mint() } else { muted() },
+                if m == k { accent() } else { muted() },
             ))
             .child(right(110., y + 10., 215., val, 12.5, tint))
             .child(center(
@@ -306,10 +306,10 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
                 36.,
                 "›",
                 16.,
-                if m == k { mint() } else { muted() },
+                if m == k { accent() } else { muted() },
             ));
     }
-    root.child(rect(19., 425., 330., 1., white().alpha(0.12)))
+    root.child(rect(19., 425., 330., 1., ink().alpha(0.12)))
         .child(left(
             20.,
             439.,
@@ -317,5 +317,5 @@ pub(super) fn detail(s: &Model, v: &Sample) -> El {
             11.,
             muted(),
         ))
-        .child(right(226., 437., 122., "悬浮窗设置  ›", 13., mint()))
+        .child(right(226., 437., 122., "悬浮窗设置  ›", 13., accent()))
 }

@@ -1,0 +1,8 @@
+#!/bin/zsh
+set -euo pipefail
+cd -- "${0:A:h:h:h}"
+mkdir -p target/m4c
+clang -mmacosx-version-min=14.0 -Wall -Werror -Wno-deprecated-declarations -fobjc-arc -framework AppKit -framework CoreGraphics tools/bench/startup.m -o target/m4c/startup
+profile=$(mktemp -d /private/tmp/glint-start.XXXXXXXX)
+trap 'rm -rf -- "$profile"' EXIT
+target/m4c/startup "$PWD/dist/M4C/Glint.app/Contents/MacOS/Glint" "$profile" | tee target/m4c/startup.csv

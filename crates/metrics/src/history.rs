@@ -122,6 +122,12 @@ pub struct Series {
 }
 const WINDOW: Duration = Duration::from_secs(60);
 impl Series {
+    pub fn len(&self) -> usize {
+        self.points.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.points.is_empty()
+    }
     fn prune(&mut self, now: Duration) {
         while self
             .points

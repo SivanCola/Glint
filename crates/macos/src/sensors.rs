@@ -79,6 +79,19 @@ fn open_smc() -> Result<Smc, Issue> {
         }
     })
 }
+fn sensor(smc: &Smc, key: [u8; 4]) -> Option<f32> {
+    let value = smc.read(key).ok();
+    #[cfg(feature = "desktop-test")]
+    if std::env::var_os("GLINT_M4C_RAW").is_some() {
+        println!(
+            "SMC {} {} {}",
+            crate::counters::now().as_nanos(),
+            String::from_utf8_lossy(&key),
+            value.unwrap_or(f32::NAN)
+        );
+    }
+    value
+}
 pub fn read(m: Metric) -> Observation {
     match m {
         Metric::Disk => {
@@ -102,11 +115,11 @@ pub fn read(m: Metric) -> Observation {
                 .map_err(|_| Issue::Unsupported)?;
             let list = keys(String::from_utf8_lossy(&buf[..n]).trim_end_matches('\0'))?;
             let smc = open_smc()?;
-            temperature(list, |key| smc.read(key).ok())
+            temperature(list, |key| sensor(&smc, key))
         }
         Metric::Fan => {
             let smc = open_smc()?;
-            fans(|key| smc.read(key).ok())
+            fans(|key| sensor(&smc, key))
         }
         _ => Err(Issue::Unsupported),
     }
@@ -166,5 +179,44 @@ mod tests {
         assert_eq!(sample(2., Some(2300.), None).unwrap().number(), Some(2300.));
         assert_eq!(sample(2., None, None), Err(Issue::Missing));
         assert_eq!(sample(12., None, None), Err(Issue::Invalid));
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn fixed_sensors_match_aggregates_and_display_precision() {
+    for row in include_str!("../../../tests/fixtures/sensors.csv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let cols: Vec<_> = row.split(',').collect();
+        let f = |i: usize| cols[i].parse::<f64>().unwrap();
+        let list = |i: usize| {
+            cols[i]
+                .split('/')
+                .map(|v| v.parse::<f32>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let disk = volume(0, [cols[1].parse().unwrap(), cols[2].parse().unwrap()]).unwrap();
+        assert_eq!(disk.number(), Some(f(5)));
+        let samples = list(3);
+        let Reading::Temperature { mean, max, .. } = temperature(&M4_MAX, |key| {
+            samples.get(M4_MAX.iter().position(|k| *k == key)?).copied()
+        })
+        .unwrap() else {
+            unreachable!()
+        };
+        assert_eq!((mean, f64::from(max)), (f(6), f(7)));
+        assert!((mean.round() - f(6)).abs() <= 0.5);
+        let rpm = list(4);
+        let value = fans(|key| {
+            if key == *b"FNum" {
+                Some(rpm.len() as f32)
+            } else {
+                rpm.get((key[1] - b'0') as usize).copied()
+            }
+        })
+        .unwrap();
+        assert_eq!(value.number().unwrap().round(), f(8));
     }
 }

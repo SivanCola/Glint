@@ -64,7 +64,7 @@ fn move_to(s: &mut Model, m: Metric, target: usize) {
 fn sortable(mut row: El, m: Metric, index: usize, count: usize, held: bool) -> El {
     for x in [12., 17.] {
         for y in [13., 18., 23.] {
-            let color = if held { mint() } else { muted().alpha(0.65) };
+            let color = if held { accent() } else { muted().alpha(0.65) };
             row = row.child(rect(x, y, 2.5, 2.5, color).radius(1.25));
         }
     }
@@ -72,9 +72,9 @@ fn sortable(mut row: El, m: Metric, index: usize, count: usize, held: bool) -> E
     row.key(key.clone())
         .hit()
         .cursor(if held { Cursor::Grabbing } else { Cursor::Grab })
-        .hover_fill(mint().alpha(if held { 0. } else { 0.07 }))
+        .hover_fill(accent().alpha(if held { 0. } else { 0.07 }))
         .focusable(true)
-        .focus_ring(1.5, -1., mint())
+        .focus_ring(1.5, -1., accent())
         .label(format!(
             "{}，第 {} 项，共 {count} 项，按上下键排序",
             m.name(),
@@ -138,7 +138,7 @@ pub(super) fn list(mut root: El, s: &Model) -> El {
             TOP + (count as f32 - 0.5) * STEP,
             452.,
             1.,
-            white().alpha(0.14),
+            divider(),
         ));
     for (i, id) in grouped(p).into_iter().enumerate() {
         let m = ALL[id as usize];
@@ -160,8 +160,8 @@ pub(super) fn list(mut root: El, s: &Model) -> El {
             row = row
                 .raise()
                 .offset_motion(Anim::INSTANT)
-                .border(1., mint().alpha(0.5))
-                .child(rect(0., 0., 468., 38., mint().alpha(0.07)).radius(9.))
+                .border(1., accent().alpha(0.5))
+                .child(rect(0., 0., 468., 38., accent().alpha(0.07)).radius(9.))
                 .shadow(3., 10., Color::BLACK.alpha(0.18));
         }
         let mut body = el().absolute(0., 0.).size(416., 38.).radius(9.).child(left(
@@ -169,7 +169,7 @@ pub(super) fn list(mut root: El, s: &Model) -> El {
             9.,
             m.name(),
             13.5,
-            if on { white() } else { muted() },
+            if on { ink() } else { muted() },
         ));
         if !m.enabled(p.metrics) {
             body = body.child(left(138., 11., "采集已关", 11., muted()));
@@ -203,6 +203,7 @@ mod tests {
                 ..Default::default()
             },
             light: false,
+            effects: Effects::default(),
             hint: String::new(),
         };
         let mut rt = Runtime::new(state, views::view, PREFS, Env::new(true, 1.));

@@ -10,3 +10,6 @@ glint-ui.workspace = true
 glint-macos.workspace = true
 glint-metrics.workspace = true
 libc = "0.2"
+
+[features]
+validation = ["glint-macos/desktop-test"]

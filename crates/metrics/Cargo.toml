@@ -3,3 +3,7 @@ name = "glint-metrics"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[[test]]
+name = "m4c_replay"
+path = "../../tests/replay.rs"

@@ -134,6 +134,10 @@ pub fn gpu_source() -> Result<(u64, &'static str, f64), String> {
             {
                 Err("invalid GPU field type".into())
             } else {
+                #[cfg(feature = "desktop-test")]
+                if std::env::var_os("GLINT_M4C_RAW").is_some() {
+                    println!("GPU {} {result}", crate::counters::now().as_nanos());
+                }
                 Ok(Some(result))
             }
         }
@@ -296,5 +300,25 @@ mod tests {
         assert!(decode(*b"flt ", &[1, 2]).is_err());
         assert!(decode(*b"flt ", &f32::NAN.to_le_bytes()).is_err());
         assert!(decode(*b"????", &[3]).is_err());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn fixed_gpu_matches_primary_driver_field() {
+    for row in include_str!("../../../tests/fixtures/sensors.csv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let percent: f64 = row.split(',').next().unwrap().parse().unwrap();
+        assert_eq!(
+            utilization(|key| Ok(Some(if key == c"Device Utilization %" {
+                percent
+            } else {
+                13.
+            })))
+            .unwrap(),
+            ("Device Utilization %", percent)
+        );
     }
 }

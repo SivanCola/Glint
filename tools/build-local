@@ -24,7 +24,7 @@ codesign --verify --strict "$app"
 printf '%s\n' "$app"
 
 if [[ "${1:-}" == --zip ]]; then
-    archive="Glint-M3-$(uname -m).zip"
+    archive="Glint-M4C-$(uname -m).zip"
     stage=$(mktemp -d "$PWD/dist/.package.XXXXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
     ditto -c -k --keepParent "$app" "$stage/$archive"

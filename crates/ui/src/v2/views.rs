@@ -1,42 +1,86 @@
+use super::colors::*;
 use super::*;
 use glint_metrics::{Sample, rate};
 use rune::{Align, Color, Cx, El, TextStyle, el, text};
-thread_local! {static LIGHT:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
-fn tone(dark: [f32; 3], light: [f32; 3]) -> Color {
-    let [r, g, b] = if LIGHT.get() { light } else { dark };
-    Color { r, g, b, a: 1. }
-}
-fn white() -> Color {
-    tone([0.96, 0.98, 1.], [0.008, 0.022, 0.041])
-}
-fn muted() -> Color {
-    tone([0.465, 0.565, 0.63], [0.069, 0.11, 0.16])
-}
-fn mint() -> Color {
-    tone([0.23, 0.84, 0.65], [0.002, 0.18, 0.137])
-}
-fn lilac() -> Color {
-    tone([0.66, 0.74, 1.], [0.07, 0.12, 0.53])
-}
-fn amber() -> Color {
-    tone([1., 0.73, 0.33], [0.40, 0.10, 0.002])
-}
-fn bg() -> Color {
-    tone([0.007, 0.014, 0.024], [0.95, 0.975, 1.])
-}
 fn surface((w, h): (f32, f32), radius: f32, opacity: f32) -> El {
     el().size(w, h)
         .fill(bg().alpha(opacity))
         .radius(radius)
-        .border(1., white().alpha(0.1))
+        .border(1., ink().alpha(0.1))
 }
+// Native materials replace the fallback fill. Keep the palette wash in a
+// separate child so it also works with the CPU renderer's transparent layer.
+fn native_surface((w, h): (f32, f32), radius: f32, effect: Effect) -> El {
+    let native = if effect == Effect::Frosted {
+        rune::SystemMaterial::Popover
+    } else {
+        rune::SystemMaterial::Glass
+    };
+    // Clear glass can sample nearly black content even with Aqua selected.
+    // Give dark ink a light floor while keeping the system refraction visible.
+    let wash = match (effect, colors().light) {
+        (Effect::Clear, true) => 0.62,
+        (Effect::Clear, false) => 0.36,
+        (Effect::Regular, _) => 0.48,
+        _ => 0.38,
+    };
+    el().size(w, h)
+        .radius(radius)
+        .fill(bg())
+        .system_material(native)
+        .child(
+            rect(0., 0., w, h, bg().alpha(wash))
+                .radius(radius)
+                .border(1., ink().alpha(0.12)),
+        )
+}
+
+// Only the interactive band exposes the native backdrop. The title (settings)
+// and everything below the toolbar are opaque, including the chart grid.
+fn panel_surface((w, h): (f32, f32), top: f32, bottom: f32) -> El {
+    let effect = colors().effect;
+    if !effect.native() {
+        return surface(
+            (w, h),
+            18.,
+            if top == 0. && effect != Effect::Opaque {
+                0.985
+            } else {
+                1.
+            },
+        );
+    }
+    let mut panel = el().size(w, h);
+    if top > 0. {
+        panel = panel
+            .child(rect(0., 0., w, top, bg()).radius(18.))
+            .child(rect(0., top - 18., w, 18., bg()));
+    }
+    let radius = if top == 0. { 18. } else { 0. };
+    panel
+        .child(native_surface((w, bottom - top + radius), radius, effect).absolute(0., top))
+        .child(rect(0., bottom, w, h - bottom, bg()).radius(18.))
+        .child(rect(0., bottom, w, 18., bg()))
+        .child(rect(0., bottom - 1., w, 1., divider()))
+        .child(
+            rect(0., 0., w, h, Color::TRANSPARENT)
+                .border(1., ink().alpha(0.1))
+                .radius(18.),
+        )
+}
+
 fn rect(x: f32, y: f32, w: f32, h: f32, c: Color) -> El {
     el().absolute(x, y).size(w, h).fill(c)
 }
 fn txt(t: impl Into<String>, size: f32, color: Color) -> El {
-    text(t.into())
+    let glyphs = text(t.into())
         .font(TextStyle::new(size, 490.).features("'tnum' 1"))
-        .color(color)
+        .color(color);
+    if colors().minimal {
+        glyphs.text_stroke(0.9, bg().alpha(0.88))
+    } else {
+        glyphs
+    }
 }
 fn center(x: f32, y: f32, w: f32, h: f32, t: impl Into<String>, size: f32, c: Color) -> El {
     el().absolute(x, y)
@@ -55,9 +99,9 @@ fn pct(n: Option<f64>) -> String {
 }
 fn pressure(s: &Sample) -> (&'static str, Color) {
     match s.pressure {
-        Some(1) => ("正常", mint()),
-        Some(2) => ("警告", amber()),
-        Some(4) => ("严重", tone([1., 0.39, 0.37], [0.57, 0.01, 0.025])),
+        Some(1) => ("正常", healthy()),
+        Some(2) => ("警告", warning()),
+        Some(4) => ("严重", critical()),
         _ => ("未知", muted()),
     }
 }
@@ -80,15 +124,36 @@ pub(super) mod preferences;
 #[path = "hud.rs"]
 mod window;
 pub(super) use window::fingerprint;
-pub(super) fn view(s: &Model, _: &mut Cx<Model>) -> El {
-    LIGHT.with(|b| b.set(s.prefs.theme == 1 || (s.prefs.theme == 2 && s.light)));
-    let empty = Sample::default();
-    let sample = s.history.0.back().unwrap_or(&empty);
-    match s.role {
-        0 => window::hud(s, sample),
-        1 => panel::detail(s, sample),
-        _ => preferences::settings(s),
+pub(super) fn view(s: &Model, cx: &mut Cx<Model>) -> El {
+    let region = cx
+        .window_key()
+        .and_then(|key| key.strip_prefix("copy-"))
+        .and_then(|n| n.parse::<u32>().ok())
+        .map_or(s.role as u32, |n| n + 2);
+    let mut colors = Colors::for_window(&s.prefs, s.light, s.role == 0);
+    colors.effect = s.effects.resolve(region, &s.prefs);
+    colors.minimal = colors.effect == Effect::Minimal && s.role == 0;
+    if colors.effect == Effect::Clear && s.role == 0 {
+        colors.muted = colors.fg;
     }
+    events::material(
+        region,
+        if colors.effect.native() {
+            colors.effect as u8
+        } else {
+            0
+        },
+        colors.light,
+    );
+    with_colors(colors, || {
+        let empty = Sample::default();
+        let sample = s.history.0.back().unwrap_or(&empty);
+        match s.role {
+            0 => window::hud(s, sample),
+            1 => panel::detail(s, sample),
+            _ => preferences::settings(s),
+        }
+    })
 }
 
 #[cfg(test)]

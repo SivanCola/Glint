@@ -33,8 +33,12 @@ enum {
   Escape,
   More,
   DetailDown,
-  ToggleMini, Space, ToggleVisible, TogglePass, Recorded
+  ToggleMini, Space, ToggleVisible, TogglePass, Recorded, MaterialFailure
 };
+extern void mon_register_surface(uint32_t number, uint32_t region);
+void mon_material_failure(uint32_t region, uint8_t effect) {
+    if (notify) notify(MaterialFailure, region, effect);
+}
 static const OSType signature = 'Rmon';
 static CGFloat top(void) { return NSMaxY(NSScreen.screens.firstObject.frame); }
 
@@ -145,6 +149,12 @@ static NSEvent *localEvent(NSEvent *event) {
       return nil;
     }
   }
+  // A HUD can lose its mouse-up while being moved or removed on a
+  // display change. Never let that old drag capture a new settings click.
+  if (tracking && w != hud && type == NSEventTypeLeftMouseDown) {
+    tracking = NO;
+    watchEscape();
+  }
   if (w == detail && !tracking) {
     if (type == NSEventTypeLeftMouseDown || type == NSEventTypeLeftMouseUp)
       notify(type == NSEventTypeLeftMouseDown ? DetailDown : DetailClick,
@@ -202,6 +212,7 @@ void mon_attach(int role, int number, Notify callback) {
     NSLog(@"Glint: missing window %d", number);
     return;
   }
+  mon_register_surface(number,role);
   w.animationBehavior = NSWindowAnimationBehaviorNone;
   w.hidesOnDeactivate = NO;
   w.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces |
@@ -237,6 +248,10 @@ void mon_attach(int role, int number, Notify callback) {
   EventTypeSpec keyEvent = {kEventClassKeyboard, kEventHotKeyPressed};
   InstallApplicationEventHandler(hotkey, 1, &keyEvent, NULL, NULL);
   NSNotificationCenter *nc = NSWorkspace.sharedWorkspace.notificationCenter;
+  [nc addObserverForName:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil
+      queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
+        (void)n; notify(SystemAppearance,0,0);
+      }];
   [nc addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
     (void)n; notify(Space,0,0);
   }];
@@ -319,6 +334,15 @@ void mon_detail(int active) {
         }
       }
       [detail setFrameOrigin:constrained(p, d, NO,s)];
+#ifdef MONITOR_DESKTOP_TEST
+      // Unattended measurement must neither obstruct other applications
+      // nor close the measured surface when another application receives a click.
+      if (getenv("GLINT_PASSIVE_DETAIL")) {
+        detail.ignoresMouseEvents = YES;
+        detail.level = hud.level;
+        return;
+      }
+#endif
       if (!outside)
         outside = [NSEvent
             addGlobalMonitorForEventsMatchingMask:NSEventMaskLeftMouseDown |

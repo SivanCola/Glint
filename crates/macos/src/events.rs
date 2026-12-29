@@ -1,7 +1,10 @@
 //! AppKit event adapter. All window mutations are dispatched to the main queue.
+use crate::appearance::{GlassStyle, Material, Palette};
 use std::sync::{OnceLock, mpsc::Sender};
 #[derive(Clone, Copy, Debug)]
 pub enum Event {
+    #[doc(hidden)]
+    Diagnostic(u8),
     Measured(glint_metrics::Metric, u64, glint_metrics::Point),
     Click(f64, f64),
     Moved(f64, f64),
@@ -17,6 +20,7 @@ pub enum Event {
     Wake(u8),
     Resize,
     SystemAppearance,
+    MaterialFailure(u32, u8),
     Space,
     ToggleVisible,
     TogglePass,
@@ -60,6 +64,9 @@ extern "C" fn notify(code: i32, x: f64, y: f64) {
         22 => ToggleVisible,
         23 => TogglePass,
         24 => Recorded(x as usize, y as u32),
+        #[cfg(feature = "desktop-test")]
+        26 => Diagnostic(x as u8),
+        25 => MaterialFailure(x as u32, y as u8),
         _ => return,
     };
     if let Some(tx) = SENDER.get() {
@@ -73,6 +80,9 @@ unsafe extern "C" {
     fn mon_preferences();
     fn mon_menu();
     fn mon_light() -> bool;
+    fn mon_capabilities() -> u8;
+    fn mon_material(region: u32, effect: u8, light: bool);
+    fn mon_register_surface(id: u32, region: u32);
     fn mon_keys(keys: *const u32) -> i32;
     fn mon_record(slot: i32);
     fn mon_login(action: i32) -> i32;
@@ -100,6 +110,18 @@ pub fn configure((x, y): (f64, f64), p: &Preferences, size: (f32, f32)) {
 pub fn mirror(id: u32, (x, y): (f64, f64), p: &Preferences) {
     // SAFETY: AppKit resolves the window number on the main queue.
     unsafe { mon_mirror(id, x, y, flags(p)) }
+}
+pub fn capabilities() -> u8 {
+    // SAFETY: synchronously read AppKit capabilities from the controller thread.
+    unsafe { mon_capabilities() }
+}
+pub fn material(region: u32, effect: u8, light: bool) {
+    // SAFETY: only scalar state crosses into the main-queue verifier.
+    unsafe { mon_material(region, effect, light) }
+}
+pub fn register_surface(id: u32, region: u32) {
+    // SAFETY: invoked on the main thread in Rune's window creation callback.
+    unsafe { mon_register_surface(id, region) }
 }
 pub fn light() -> bool {
     // SAFETY: queries the effective appearance on the main thread.
@@ -139,6 +161,9 @@ pub struct Preferences {
     pub login: bool,
     pub layout: u8,
     pub theme: u8,
+    pub palette: Palette,
+    pub material: Material,
+    pub glass: GlassStyle,
     pub font: u8,
     pub shown: u8,
     pub order: [u8; 7],
@@ -166,6 +191,9 @@ impl Default for Preferences {
             login: false,
             layout: 0,
             theme: 0,
+            palette: Palette::Glint,
+            material: Material::Classic,
+            glass: GlassStyle::Regular,
             font: 1,
             shown: 7,
             order: [0, 1, 2, 4, 5, 6, 7],

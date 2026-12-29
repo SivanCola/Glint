@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Glint M4A · 固定输入对照</title>
+<style>
+body{font:14px system-ui;margin:24px;background:#eff3f5;color:#183342}
+header{position:sticky;top:0;background:#eff3f5;padding:8px;z-index:1}
+select,button{font:inherit;margin:5px;padding:5px}
+main{display:flex;gap:12px;flex-wrap:wrap}article{background:white;border-radius:10px;overflow:hidden}
+p{margin:8px 15px}section{padding:18px;display:grid;background:#24292e}
+img{grid-area:1/1}body.light section{background:#f9f5ef}
+section.delta{background:black}section.delta img+img{mix-blend-mode:difference}
+</style>
+<header><strong>Glint M4A</strong> · 固定输入 <span></span><button>切换壁纸明暗</button>
+<label><input type="checkbox">与 M3 对照差异</label><output></output></header>
+<main></main>
+<script>
+const rows=/*DATA*/;
+const main=document.querySelector("main"),diff=document.querySelector("input");
+const fields=["name","material","layout","light","sample","scale"];
+const titles=["配色","材质","布局","明暗","样本","倍率"];
+const labels={glint:"灵犀",graphite:"石墨",ocean:"深海",sand:"暖砂",iris:"鸢尾",contrast:"高对比",
+classic:"经典",minimal:"极简透明",normal:"标准",mini:"Mini",large:"大号",missing:"缺样","mini-small":"小号 Mini","mini-large":"大号 Mini"};
+const names=(k,v)=>k==="light"?["深色","浅色"][v]:k==="layout"?["双行","横排","竖排"][v]:k==="scale"?v+"×":labels[v];
+const filters=fields.map((k,i)=>{
+ const sel=document.createElement('select');sel.add(new Option(titles[i],""));
+ for(let v of new Set(rows.map(r=>r[k])))sel.add(new Option(names(k,v),v));
+ sel.onchange=show;document.querySelector("span").append(sel);return sel;
+});
+function show(){
+ main.replaceChildren();
+ for(let r of rows){
+  if(filters.some((s,i)=>s.value && s.value!==String(r[fields[i]])))continue;
+  const a=document.createElement("article"),label=fields.map(k=>names(k,r[k])).join(" · ");
+  a.innerHTML='<p>'+label+'</p><section><img width="'+r.w+'" src="'+r.src+'" alt="'+label+'"></section>';
+  if(diff.checked){
+   if(!r.baseline)continue;
+   a.lastChild.className="delta";let ref=new Image();ref.src=r.baseline;ref.width=r.w;a.lastChild.append(ref);
+  }
+  main.append(a);
+ }
+ document.querySelector("output").textContent=main.childElementCount+" 项";
+}
+document.querySelector("button").onclick=()=>document.body.classList.toggle("light");
+diff.onchange=show;show();
+</script></html>
