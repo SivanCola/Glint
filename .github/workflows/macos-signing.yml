@@ -39,7 +39,7 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           APPLE_API_KEY_PATH: ${{ runner.temp }}/notary.p8
-          APPLE_NOTARIZATION_LOG_DIR: ${{ runner.temp }}/apple-notarization
+          GLINT_NOTARIZATION_LOG_DIR: ${{ runner.temp }}/apple-notarization
         shell: bash
         run: |
           set -euo pipefail
