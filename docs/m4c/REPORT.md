@@ -8,6 +8,8 @@
 
 这是 [Glint 0.1.0 M4C 预发布版](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9)。发布附件为 `Glint-M4C-arm64.zip` 及同名 `.sha256` 文件，校验值为 `06d5a9deea50108a99817de52ea6b99929d530b876dda6a4837662b58d97cb0d`。预发布包使用本地 ad-hoc 签名，未进行 Developer ID 签名或公证。安装前请按 [README](../../README.zh-CN.md#安装) 校验下载文件，并按[首次打开说明](../../README.zh-CN.md#首次打开)处理 macOS 警告。
 
+本文保留构建 9 的历史证据。后续正式版 `v0.0.1` 改为 Developer ID 签名、Apple 公证并附票的 Universal 2 包，具体下载与验证方式见 [v0.0.1 发布说明](../releases/v0.0.1.md)。
+
 版本 9 保留 v4 配置和现有界面，优化多屏副本的渲染策略。正式包不包含测试输入和故障注入入口。出现异常可以先关闭副本，或退出后打开 `dist/M4B/Glint.app`。降级前备份 Application Support 中 Glint 或沿用的 RuneMonitor 目录下的 settings 与 settings.bak。已在隔离目录验证构建 9 → 8 → 9、Mini 窗口位置和玻璃偏好的恢复。
 
 ## 验收进度

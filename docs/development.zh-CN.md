@@ -12,7 +12,7 @@
 ./Run.command                 # 启动 Glint
 ```
 
-开发调试可用 `cargo run --release --locked --bin glint`。登录项使用应用包。本机构建使用临时标识 `local.glint.preview`，未公证。旧版用户的配置兼容与登录项说明见[使用说明](../docs/quickstart.md)。
+开发调试可用 `cargo run --release --locked --bin glint`。登录项使用应用包。应用包使用正式标识 `com.sivancola.glint`；未设置签名身份的本机构建仍为 ad-hoc 测试包，不应当作公证版本分发。旧版用户的配置兼容与登录项说明见[使用说明](../docs/quickstart.md)。
 
 ## 持续集成
 

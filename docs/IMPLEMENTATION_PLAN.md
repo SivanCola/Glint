@@ -1,6 +1,6 @@
 # 灵犀 · Glint 桌面性能悬浮窗开发计划
 
-**目标版本** v0.1.0 · **优先平台** macOS · **计划基准** 2026-12-27 · **状态** [M4C 构建 9](m4c/REPORT.md) 已作为预发布版提供，完整性能与长稳验收待补。保留 [M4A](m4a/REPORT.md) 及 [M4B](m4b/REPORT.md) 独立包。参阅 [M3 验收记录](m3/REPORT.md)、[M2 验收记录](m2/REPORT.md)、[指标字典](m2/METRICS.md)、[M1 实测报告](m1/REPORT.md) 与 [M0 实测报告](baseline.md)。
+**目标版本** v0.0.1 · **优先平台** macOS · **计划基准** 2026-12-27 · **状态** [v0.0.1 发布说明](releases/v0.0.1.md) 已明确 Developer ID 签名、Apple 公证、离线票据和 Universal 2 分发流程；正式附件以标签工作流产出的结果为准。保留 [M4C 构建 9](m4c/REPORT.md) 的预发布记录，完整性能与长稳验收边界见发布说明。保留 [M4A](m4a/REPORT.md) 及 [M4B](m4b/REPORT.md) 独立包。参阅 [M3 验收记录](m3/REPORT.md)、[M2 验收记录](m2/REPORT.md)、[指标字典](m2/METRICS.md)、[M1 实测报告](m1/REPORT.md) 与 [M0 实测报告](baseline.md)。
 
 用户在全屏写代码、编译或下载文件时，只需看一眼桌面角落，就能知道 CPU 和内存是否吃紧、网络是否还在传输。正常工作时，鼠标和键盘仍交给正在使用的应用。无需打开菜单栏，也无需授予屏幕录制或辅助功能权限才能查看基础指标。
 
@@ -8,7 +8,7 @@
 
 ## 1. 交付目标与范围
 
-已确定采用 Rust + Rune，优先支持 macOS。交互依据 [V2 方案](design-v2/README.md) 和[浏览器原型](design-v2/index.html)，原型导航、示例读数、教学控件不进入原生常驻区。下列首版范围、默认值、工期及性能预算为开发建议。产品中文名为「灵犀」，英文名为 Glint。工程已合并至独立 Git 仓库 Glint，当前本地应用标识为 local.glint.preview。正式分发标识仍由 M5 确定。
+已确定采用 Rust + Rune，优先支持 macOS。交互依据 [V2 方案](design-v2/README.md) 和[浏览器原型](design-v2/index.html)，原型导航、示例读数、教学控件不进入原生常驻区。下列首版范围、默认值、工期及性能预算为开发建议。产品中文名为「灵犀」，英文名为 Glint。工程已合并至独立 Git 仓库 Glint，正式应用标识为 `com.sivancola.glint`。
 
 | 交付节点 | 可亲手验证的成果 | 单人估算 |
 | --- | --- | --- |
@@ -18,8 +18,8 @@
 | M3 桌面体验版 | 三种布局、主题、设置、吸附、快捷键、多屏与全屏策略可用 | 5–7 人日 |
 | M4A 外观 | 六套配色、经典与极简透明、全局外观、逐屏位置及迁移 | 构建 7 |
 | M4B 原生玻璃 | 分别验证磨砂和液态玻璃、局部操作区及回退 | 构建 8 |
-| M4C 测试版 | 有准确性对照、性能报告、兼容矩阵、长稳结果和可复现测试 | 构建 9 · 预发布，验收待补 |
-| M5 发布候选版 | 可安装的 .app、分发包、校验值、发布说明和回退说明 | 2–3 人日 |
+| M4C 测试版 | 有准确性对照、性能报告、兼容矩阵、长稳结果和可复现测试 | 构建 9 · 预发布；长稳与部分硬件验证边界已记录 |
+| M5 正式发布版 | Universal 2 .app、签名公证 ZIP、校验值、发布说明和回退说明 | v0.0.1 |
 
 合计 **22–31 人日**，按每周 5 个工作日约 5–7 周。预计第 7–9 个工作日得到首个真实数据版本。估算含正常返修，未含借用测试机、证书审批或上游重大缺陷等待。M0 结束后依据实测重新估算并记录差异。
 
@@ -245,8 +245,8 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
-| [ ] | T29 | 规范应用包。packaging/Info.plist、图标、tools/package、THIRD_PARTY_NOTICES | T11、T23 | 检查版本、架构、最低系统、依赖授权、图标与 Bundle ID，干净账户可启动和退出 |
-| [ ] | T30 | 制作分发候选。tools/release、docs/distribution.md | T28、T29 | 先生成本地候选。具备发布凭据且获授权后执行 Developer ID 签名、公证、附票与 Gatekeeper 验证，输出 DMG 和 SHA-256 |
+| [x] | T29 | 规范应用包。packaging/Info.plist、图标、tools/build-local、THIRD_PARTY_NOTICES | T11、T23 | 版本为 0.0.1，Bundle ID 为 `com.sivancola.glint`，最低系统为 macOS 14，图标、授权通知和双架构产物通过本地检查 |
+| [ ] | T30 | 制作正式分发包。tools/build-local、tools/notarize-macos、macos-signing.yml | T29 | 从 `main` 的 `v0.0.1` 标签构建 Universal 2 ZIP，执行 Developer ID 签名、Apple 公证、附票、Gatekeeper 与双架构启动检查，并以 SHA-256 发布 |
 | [ ] | T31 | 安装、升级、回退演练。docs/release.md、docs/recovery.md | T30 | 测试全新安装、从试用版升级、回退旧版读取备份、卸载与登录项移除。保留用户配置，列出已知限制 |
 
 **检查点 K**　正式分发需第 6 节通过并有签名、公证和干净机器安装记录。区分内部试用、已签名候选和正式公开发布。外部发布另行授权。参见 [Apple 登录项服务](https://developer.apple.com/documentation/servicemanagement/smappservice) 和 [macOS 软件公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)。
