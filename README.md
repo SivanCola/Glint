@@ -6,41 +6,33 @@
 
 <p align="center">See CPU load, memory usage and network speeds in a floating window on your Mac.</p>
 
-<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip"><strong>Download for Apple silicon</strong></a> &nbsp; · &nbsp; <a href="#glint-in-action">Watch the demo</a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9">Release notes</a></p>
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip"><strong>Download for Mac</strong></a> &nbsp; · &nbsp; <a href="#glint-in-action">Watch the demo</a> &nbsp; · &nbsp; <a href="#first-launch">First launch</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.0.1">Release notes</a></p>
 
 <p align="center"><img src="docs/media/desktop.jpg" width="100%" alt="Glint on the macOS desktop with four live readings and the 60-second chart open"></p>
 
-**M4C preview, build 9** · Apple silicon (arm64) · macOS 14 or later, tested on an M4 Max with macOS 27.3.1. The app interface is currently in Simplified Chinese. The language links switch the documentation. This pre-release includes the new palettes, classic and glass materials, and validation tools. Automated local checks and accuracy comparisons pass. Full display-awake performance and 24-hour soak acceptance remain in progress, so this build is not a final release.
+**Version 0.0.1 · Universal 2** · Apple silicon and Intel (arm64 + x86_64) · macOS 14 or later. The app interface is currently in Simplified Chinese. The language links switch the documentation. This formal release is signed with Developer ID, notarized by Apple and stapled. It includes palettes, classic and glass materials, 60-second trends and the M4C validation tooling. Intel is exercised through Rosetta 2 on an M4 Max; physical Intel hardware and the full 24-hour soak remain documented validation limits.
 
 ## Install
 
 > [!IMPORTANT]
-> This preview has an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. macOS may block the first launch because it cannot verify the developer or check this build for malware. Read [First launch](#first-launch) before opening it.
+> Version 0.0.1 is signed with a **Developer ID Application** certificate, notarized by Apple and carries a stapled offline ticket. Verify the SHA-256 before opening it. Earlier ad-hoc previews remain available under their original pre-release tags and still use the older signature instructions.
 
-1. Download the [Glint ZIP](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip) and the matching [SHA-256 file](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip.sha256) from the [same release](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9). Keep both in Downloads with their original names. GitHub’s **Source code** archives contain the project files only.
+1. Download the [Universal Glint ZIP](https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip) and the matching [SHA-256 file](https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip.sha256) from the [same release](https://github.com/SivanCola/Glint/releases/tag/v0.0.1). Keep both in Downloads with their original names. GitHub’s **Source code** archives contain the project files only.
 2. In Terminal, check the ZIP before extracting it.
 
    ```sh
    cd ~/Downloads
-   shasum -a 256 -c Glint-M4C-arm64.zip.sha256
+   shasum -a 256 -c Glint-0.0.1-universal.zip.sha256
    ```
 
-   Expect `Glint-M4C-arm64.zip: OK`. If the check fails, stop and download both files again. A matching checksum confirms that the ZIP matches the published file. It cannot establish who signed it or guarantee its safety.
+   Expect `Glint-0.0.1-universal.zip: OK`. If the check fails, stop and download both files again.
 3. Quit any older copy of Glint. Double-click the ZIP in Finder, move `Glint.app` to **Applications**, then double-click it there.
 
 ## First launch
 
-If Glint opens, look in the **upper-right corner** of the main display. The first-run hint lasts about five seconds. Glint has no permanent Dock or menu bar icon.
+Open Glint from Applications after moving it there. Look in the **upper-right corner** of the main display. The first-run hint lasts about five seconds. Glint has no permanent Dock or menu bar icon.
 
-**If macOS cannot verify the developer or check the app for malware**, proceed only if you trust this release and the checksum matches.
-
-1. Dismiss the alert with **Done** or **Cancel**.
-2. Open **System Settings → Privacy & Security**. Scroll to **Security** and find the message for **Glint**.
-3. Click **Open Anyway**, authenticate if prompted, then confirm **Open**. This creates an exception for this app. Leave Gatekeeper enabled.
-
-The button is normally available for [about an hour after an attempted launch](https://support.apple.com/guide/mac-help/mh40616/mac). If it is missing, try opening Glint from Applications once more and check again. A managed Mac may require administrator approval.
-
-**If macOS says the app is damaged, will harm your computer, or contains malware**, stop. Do not override that alert. Discard the copy. For a damaged download, get a fresh copy from the release page and verify it again. If the warning persists, [report it](https://github.com/SivanCola/Glint/issues) with the exact message and your macOS version. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
+The formal release should pass Gatekeeper as a notarized Developer ID application and open without adding an Open Anyway exception. **If macOS says the app is damaged, will harm your computer, or contains malware**, stop and do not override the warning. Verify the checksum again or download a fresh copy. If the warning persists, [report it](https://github.com/SivanCola/Glint/issues) with the exact message and your Mac architecture and macOS version.
 
 ## Glint in action
 

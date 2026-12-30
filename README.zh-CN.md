@@ -6,41 +6,33 @@
 
 <p align="center">在 macOS 桌面一角，随时查看 CPU 占用、内存用量和实时网速。</p>
 
-<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip"><strong>下载 Apple 芯片版</strong></a> &nbsp; · &nbsp; <a href="#操作演示">操作演示</a> &nbsp; · &nbsp; <a href="#安装">安装步骤</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9">版本说明</a></p>
+<p align="center"><a href="https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip"><strong>下载 Mac 通用版</strong></a> &nbsp; · &nbsp; <a href="#操作演示">操作演示</a> &nbsp; · &nbsp; <a href="#安装">安装步骤</a> &nbsp; · &nbsp; <a href="https://github.com/SivanCola/Glint/releases/tag/v0.0.1">版本说明</a></p>
 
 <p align="center"><img src="docs/media/desktop.jpg" width="100%" alt="macOS 桌面上的灵犀小窗，同时展示四项实时读数和 60 秒趋势图"></p>
 
-**M4C 预发布版 · 构建 9** 适用于搭载 Apple 芯片（arm64）、运行 macOS 14 或更高版本的 Mac。已在 M4 Max、macOS 27.3.1 上测试。应用界面目前仅支持简体中文，顶部的语言切换只影响说明文档。此预发布版包含新的配色、经典与玻璃材质以及验证工具。本地自动化检查和准确性对照已通过，显示器常亮条件下的完整性能测试与 24 小时长稳验收仍在进行，因此当前版本不属于正式发布版。
+**0.0.1 正式版 · Universal 2** 适用于 Apple 芯片与 Intel Mac（arm64 + x86_64），要求 macOS 14 或更高版本。应用界面目前仅支持简体中文，顶部的语言切换只影响说明文档。正式版使用 Developer ID 签名，已通过 Apple 公证并写入离线票据，包含多套配色、经典与玻璃材质、60 秒趋势和 M4C 验证工具。Intel 切片已在本机 M4 Max 上通过 Rosetta 2 启动验证，实体 Intel 硬件与完整 24 小时长稳仍作为明确记录的验证边界。
 
 ## 安装
 
 > [!IMPORTANT]
-> 此预发布版使用本地临时签名（ad hoc），没有 Developer ID 签名，也未经过 Apple 公证。macOS 可能因无法验证开发者身份或无法检查恶意软件而阻止首次启动。请先阅读[首次打开](#首次打开)。
+> 0.0.1 正式版使用 **Developer ID Application** 证书签名，已通过 Apple 公证并写入离线票据。打开前请校验 SHA-256。早期 ad-hoc 预发布版仍保留在原预发布标签下，继续遵循各自页面中的旧签名说明。
 
-1. 从[同一次发布](https://github.com/SivanCola/Glint/releases/tag/v0.1.0-m4c.9)下载 [Glint 压缩包](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip)和 [SHA-256 校验文件](https://github.com/SivanCola/Glint/releases/download/v0.1.0-m4c.9/Glint-M4C-arm64.zip.sha256)，保留原文件名，放在「下载」文件夹。GitHub 自动生成的 **Source code** 压缩包只包含源码。
+1. 从[同一次发布](https://github.com/SivanCola/Glint/releases/tag/v0.0.1)下载 [Universal 通用版压缩包](https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip)和 [SHA-256 校验文件](https://github.com/SivanCola/Glint/releases/download/v0.0.1/Glint-0.0.1-universal.zip.sha256)，保留原文件名，放在「下载」文件夹。GitHub 自动生成的 **Source code** 压缩包只包含源码。
 2. 解压前，在「终端」运行以下命令。
 
    ```sh
    cd ~/Downloads
-   shasum -a 256 -c Glint-M4C-arm64.zip.sha256
+   shasum -a 256 -c Glint-0.0.1-universal.zip.sha256
    ```
 
-   看到 `Glint-M4C-arm64.zip: OK` 表示文件与发布的校验值一致。校验失败请停止安装，重新下载这两个文件。校验值无法证明开发者身份，也不能保证软件安全。
+   看到 `Glint-0.0.1-universal.zip: OK` 表示文件与发布的校验值一致。校验失败请停止安装，重新下载这两个文件。
 3. 退出正在运行的旧版。在「访达」中双击 ZIP，将解压出的 `Glint.app` 拖入「应用程序」，再从那里双击打开。
 
 ## 首次打开
 
-成功启动后，请看**主屏幕右上角**。操作提示会在约 5 秒后切换为实时读数。灵犀不会在程序坞或菜单栏常驻图标。
+将应用拖入「应用程序」后从那里打开。成功启动后，请看**主屏幕右上角**。操作提示会在约 5 秒后切换为实时读数。灵犀不会在程序坞或菜单栏常驻图标。
 
-**如果系统提示无法验证开发者，或 Apple 无法检查应用是否包含恶意软件**，请仅在信任此次发布且校验通过时继续。
-
-1. 点「完成」或「取消」关闭提示。
-2. 打开「系统设置 → 隐私与安全性」，向下滚动到「安全性」，找到关于 **Glint** 的提示。
-3. 点「仍要打开」，按提示验证身份并确认打开。这样只为该应用添加例外。请保持系统安全检查开启。
-
-「仍要打开」通常在[尝试启动后约一小时内](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)可用。找不到按钮时，从「应用程序」再打开一次灵犀，然后回到设置查看。受管理的 Mac 可能需要联系管理员。
-
-**如果系统提示应用已损坏、将损坏电脑或含有恶意软件，请停止打开，切勿绕过警告。** 移除这份副本。若提示文件损坏，可从发布页重新下载并校验。警告持续出现时，请附上提示原文与 macOS 版本[反馈问题](https://github.com/SivanCola/Glint/issues)。详见 [Apple 关于安全打开应用的说明](https://support.apple.com/zh-cn/102445)。
+正式版应作为已公证的 Developer ID 应用通过 Gatekeeper，无需添加「仍要打开」例外。**如果系统提示应用已损坏、将损坏电脑或含有恶意软件，请停止打开，切勿绕过警告。** 请重新校验文件或从发布页重新下载。警告持续出现时，请附上提示原文、Mac 架构与 macOS 版本[反馈问题](https://github.com/SivanCola/Glint/issues)。
 
 ## 操作演示
 

@@ -17,19 +17,39 @@ for argument in "$@"; do
             ;;
     esac
 done
+archs="${GLINT_ARCHS:-native}"
+if [[ "$archs" != native && "$archs" != universal ]]; then
+    printf 'GLINT_ARCHS must be native or universal\n' >&2
+    exit 2
+fi
 identity="${GLINT_SIGN_IDENTITY:--}"
 if [[ "$notarize" == true && "$identity" == "-" ]]; then
     printf '--notarize requires GLINT_SIGN_IDENTITY pointing to a Developer ID Application identity\n' >&2
     exit 2
 fi
-cargo build --release --locked --bin glint --target-dir target
+if [[ "$archs" == universal ]]; then
+    cargo build --release --locked --bin glint \
+        --target aarch64-apple-darwin --target-dir target/universal
+    cargo build --release --locked --bin glint \
+        --target x86_64-apple-darwin --target-dir target/universal
+    binary="$PWD/target/universal/glint-universal"
+    lipo -create \
+        "$PWD/target/universal/aarch64-apple-darwin/release/glint" \
+        "$PWD/target/universal/x86_64-apple-darwin/release/glint" \
+        -output "$binary"
+    lipo "$binary" -verify_arch arm64
+    lipo "$binary" -verify_arch x86_64
+else
+    cargo build --release --locked --bin glint --target-dir target
+    binary="$PWD/target/release/glint"
+fi
 mkdir -p dist
 app="$PWD/dist/Glint.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp packaging/Info.plist "$app/Contents/Info.plist"
 cp Icon/Glint.icns "$app/Contents/Resources/Glint.icns"
 # Rename in place so rebuilding cannot modify an executing image.
-cp target/release/glint "$app/Contents/MacOS/.incoming"
+cp "$binary" "$app/Contents/MacOS/.incoming"
 mv "$app/Contents/MacOS/.incoming" "$app/Contents/MacOS/Glint"
 plutil -lint "$app/Contents/Info.plist"
 if [[ "$identity" == "-" ]]; then
@@ -39,6 +59,10 @@ else
         --entitlements "$PWD/packaging/Glint.entitlements" "$app"
 fi
 codesign --verify --strict "$app"
+if [[ "$archs" == universal ]]; then
+    lipo "$app/Contents/MacOS/Glint" -verify_arch arm64
+    lipo "$app/Contents/MacOS/Glint" -verify_arch x86_64
+fi
 printf '%s\n' "$app"
 
 if [[ "$notarize" == true ]]; then
@@ -47,13 +71,22 @@ if [[ "$notarize" == true ]]; then
 fi
 
 if [[ "$zip" == true ]]; then
-    archive="Glint-M4C-$(uname -m).zip"
+    version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+    if [[ "$archs" == universal ]]; then
+        archive="Glint-${version}-universal.zip"
+    else
+        archive="Glint-${version}-$(uname -m).zip"
+    fi
     stage=$(mktemp -d "$PWD/dist/.package.XXXXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
     ditto -c -k --keepParent "$app" "$stage/$archive"
     unzip -tq "$stage/$archive"
     ditto -x -k "$stage/$archive" "$stage"
     codesign --verify --strict "$stage/Glint.app"
+    if [[ "$archs" == universal ]]; then
+        lipo "$stage/Glint.app/Contents/MacOS/Glint" -verify_arch arm64
+        lipo "$stage/Glint.app/Contents/MacOS/Glint" -verify_arch x86_64
+    fi
     if [[ "$identity" != "-" ]]; then
         xcrun stapler validate "$stage/Glint.app"
         spctl --assess --verbose=4 --type exec "$stage/Glint.app"
