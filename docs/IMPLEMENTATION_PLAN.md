@@ -1,6 +1,6 @@
 # 灵犀 · Glint 桌面性能悬浮窗开发计划
 
-**目标版本** v0.0.1 · **优先平台** macOS · **计划基准** 2026-12-27 · **状态** [v0.0.1 发布说明](releases/v0.0.1.md) 已明确 Developer ID 签名、Apple 公证、离线票据和 Universal 2 分发流程；正式附件以标签工作流产出的结果为准。保留 [M4C 构建 9](m4c/REPORT.md) 的预发布记录，完整性能与长稳验收边界见发布说明。保留 [M4A](m4a/REPORT.md) 及 [M4B](m4b/REPORT.md) 独立包。参阅 [M3 验收记录](m3/REPORT.md)、[M2 验收记录](m2/REPORT.md)、[指标字典](m2/METRICS.md)、[M1 实测报告](m1/REPORT.md) 与 [M0 实测报告](baseline.md)。
+**目标版本** v0.0.1 · **优先平台** macOS · **计划基准** 2026-12-27 · **状态** [v0.0.1 正式版](https://github.com/SivanCola/Glint/releases/tag/v0.0.1) 已发布并设为 Latest：Developer ID 签名、Apple 公证与附票通过，同一 ZIP 包含 `arm64` 和 `x86_64`，实体 Intel 硬件与完整 24 小时长稳的验证边界见[发布说明](releases/v0.0.1.md)。保留 [M4C 构建 9](m4c/REPORT.md) 的预发布记录。保留 [M4A](m4a/REPORT.md) 及 [M4B](m4b/REPORT.md) 独立包。参阅 [M3 验收记录](m3/REPORT.md)、[M2 验收记录](m2/REPORT.md)、[指标字典](m2/METRICS.md)、[M1 实测报告](m1/REPORT.md) 与 [M0 实测报告](baseline.md)。
 
 用户在全屏写代码、编译或下载文件时，只需看一眼桌面角落，就能知道 CPU 和内存是否吃紧、网络是否还在传输。正常工作时，鼠标和键盘仍交给正在使用的应用。无需打开菜单栏，也无需授予屏幕录制或辅助功能权限才能查看基础指标。
 
@@ -246,7 +246,7 @@ M0 对照显示局部穿透持续监听指针约每秒唤醒 103–107 次。M1 
 | 完成 | ID | 任务与主要文件 | 依赖 | 验收动作 |
 | --- | --- | --- | --- | --- |
 | [x] | T29 | 规范应用包。packaging/Info.plist、图标、tools/build-local、THIRD_PARTY_NOTICES | T11、T23 | 版本为 0.0.1，Bundle ID 为 `com.sivancola.glint`，最低系统为 macOS 14，图标、授权通知和双架构产物通过本地检查 |
-| [ ] | T30 | 制作正式分发包。tools/build-local、tools/notarize-macos、macos-signing.yml | T29 | 从 `main` 的 `v0.0.1` 标签构建 Universal 2 ZIP，执行 Developer ID 签名、Apple 公证、附票、Gatekeeper 与双架构启动检查，并以 SHA-256 发布 |
+| [x] | T30 | 制作正式分发包。tools/build-local、tools/notarize-macos、macos-signing.yml | T29 | 已从 `main` 的 `v0.0.1` 标签发布 Universal 2 ZIP；Developer ID、Apple 公证（0 个问题）、附票、模拟隔离的 Gatekeeper 和双架构启动复验通过，附件与 SHA-256 已上传 |
 | [ ] | T31 | 安装、升级、回退演练。docs/release.md、docs/recovery.md | T30 | 测试全新安装、从试用版升级、回退旧版读取备份、卸载与登录项移除。保留用户配置，列出已知限制 |
 
 **检查点 K**　正式分发需第 6 节通过并有签名、公证和干净机器安装记录。区分内部试用、已签名候选和正式公开发布。外部发布另行授权。参见 [Apple 登录项服务](https://developer.apple.com/documentation/servicemanagement/smappservice) 和 [macOS 软件公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)。
